@@ -98,7 +98,8 @@ const present = t(locale, 'period.present');
   <section aria-labelledby="skills-title">
     <h2 id="skills-title">{t(locale, 'section.skills')}</h2>
     {groups.map((group) => (
-      <section>
+      <section class="skill-group">
+        <span class="skill-mark" aria-hidden="true" />
         <h3>{group.data.title}</h3>
         <ul>
           {group.data.items.map((item) => (

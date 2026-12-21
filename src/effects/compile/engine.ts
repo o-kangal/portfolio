@@ -1,6 +1,6 @@
 // Draws the compile effect on a canvas with WebGL. It owns no DOM besides its canvas: the page
 // tells it the target progress, the pointer and whether to run (src/effects/compile/index.ts).
-import { approach, cellSize, Quality, rgb } from './progress';
+import { approach, cellSize, Quality, rgb, Ripples } from './progress';
 import { fragmentShader, vertexShader } from './shader';
 
 export interface Palette {
@@ -21,6 +21,7 @@ const uniforms = [
   'uScroll',
   'uCodeHeight',
   'uCell',
+  'uRipple',
   'uPaper',
   'uRamp',
   'uCode',
@@ -33,6 +34,7 @@ export class CompileEngine {
   private progress = 0;
   private pointer = { x: -1e4, y: -1e4, lens: 0, lensTarget: 0 };
   private time = 0;
+  private readonly ripples = new Ripples();
   private last = 0;
   private frameId = 0;
   private codeHeight = 1;
@@ -146,11 +148,17 @@ export class CompileEngine {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, this.codeCanvas);
   }
 
-  /** Follows a fine pointer with a lens that runs a little ahead of the scroll. */
+  /** Follows a fine pointer with a lens that runs a little ahead of the scroll, and a faint trail. */
   pointAt(x: number, y: number, active: boolean): void {
     this.pointer.x = x;
     this.pointer.y = y;
     this.pointer.lensTarget = active ? 1 : 0;
+    if (active && this.running) this.ripples.trail(x, y, this.time);
+  }
+
+  /** Sends a ring out from a click or tap at (x, y), in CSS pixels. */
+  rippleAt(x: number, y: number): void {
+    this.ripples.add(x, y, this.time);
   }
 
   /** Draws one frame without advancing time: for a paused effect. */
@@ -199,6 +207,7 @@ export class CompileEngine {
     gl.uniform1f(this.at.uScroll, (this.time * 14 + window.scrollY * 0.35) * scale);
     gl.uniform1f(this.at.uCodeHeight, this.codeHeight);
     gl.uniform1f(this.at.uCell, cell * scale);
+    gl.uniform4fv(this.at.uRipple, this.ripples.slots(this.time, scale));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

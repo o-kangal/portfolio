@@ -12,7 +12,7 @@ function palette(): Palette {
     paper: token('--surface-page'),
     ink: token('--text-strong'),
     accent: token('--accent-text'),
-    ramp: rampColours.map((name) => token(`--ramp-${name}`)),
+    ramp: rampColours.map((name) => token(`--effect-${name}`)),
   };
 }
 
@@ -91,6 +91,14 @@ export function startCompileEffect(root: HTMLElement): void {
     );
     document.addEventListener('pointerleave', () => engine.pointAt(-1e4, -1e4, false));
   }
+  // A click or tap anywhere sends a ring through the background; a paused effect stays still.
+  addEventListener(
+    'pointerdown',
+    (event) => {
+      if (engine.running && event.isPrimary) engine.rippleAt(event.clientX, event.clientY);
+    },
+    { passive: true },
+  );
   // A paused effect still follows the scroll, one still frame at a time.
   addEventListener(
     'scroll',

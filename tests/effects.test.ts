@@ -13,11 +13,16 @@ import {
   Quality,
   rampColours,
   rgb,
+  ripple,
+  Ripples,
   scrollProgress,
   stageOf,
   stages,
   targetProgress,
 } from '../src/effects/compile/progress';
+import { maxTilt, tiltFor } from '../src/effects/tilt';
+import { cellStart, cellState, reveal } from '../src/effects/reveal';
+import { settle, settleTarget, type Gesture } from '../src/effects/settle';
 
 describe('progress', () => {
   it('follows the scroll from the top (0) to the bottom (1), clamped', () => {
@@ -97,6 +102,68 @@ describe('when the effect runs (SPEC §4.7)', () => {
   });
 });
 
+describe('rings', () => {
+  const field = (slots: number[], at: number): number[] => slots.filter((_, i) => i % 4 === at);
+  const ages = (slots: number[]): number[] => field(slots, 2);
+
+  it('start free, one slot per ring the shader takes', () => {
+    const slots = new Ripples().slots(0, 1);
+    expect(slots).toHaveLength(ripple.max * 4);
+    expect(ages(slots).every((age) => age === -1)).toBe(true);
+  });
+
+  it('carry position in device pixels, age in seconds and strength, and end after their life', () => {
+    const rings = new Ripples();
+    rings.add(100, 50, 2);
+    expect(rings.slots(3, 1.25).slice(0, 4)).toEqual([125, 62.5, 1, 1]);
+    expect(ages(rings.slots(2 + ripple.life, 1))[0]).toBe(-1);
+  });
+
+  it('keep at most the newest few, the oldest giving way', () => {
+    const rings = new Ripples();
+    for (let i = 0; i <= ripple.max; i++) rings.add(i, 0, i * 0.1);
+    const xs = field(rings.slots(ripple.max * 0.1, 1), 0);
+    expect(xs).toEqual(Array.from({ length: ripple.max }, (_, i) => i + 1));
+  });
+
+  it('leave a faint trail behind a moving mouse, spaced out in distance and time', () => {
+    const rings = new Ripples();
+    const { every, gap, strength } = ripple.trail;
+    rings.trail(0, 0, 0); // The first move only sets where the trail starts.
+    rings.trail(every / 2, 0, gap * 2); // Not far enough.
+    rings.trail(every, 0, gap / 2); // Far enough, but too soon.
+    expect(ages(rings.slots(gap, 1)).filter((age) => age >= 0)).toHaveLength(0);
+    rings.trail(every, 0, gap * 2);
+    const slots = rings.slots(gap * 2, 1);
+    expect(slots.slice(0, 4)).toEqual([every, 0, 0, strength]);
+    // A trail ring is short-lived next to a click.
+    expect(ages(rings.slots(gap * 2 + ripple.life * strength, 1))[0]).toBe(-1);
+  });
+
+  it('give way trail first, so a click always shows', () => {
+    const rings = new Ripples();
+    rings.add(1, 0, 0);
+    for (let i = 0; i < ripple.max; i++) rings.add(100 + i, 0, 0, ripple.trail.strength);
+    const slots = rings.slots(0, 1);
+    expect(field(slots, 0)).toContain(1);
+    expect(field(slots, 3).filter((s) => s === 1)).toHaveLength(1);
+  });
+});
+
+describe('card tilt', () => {
+  it('leans toward the pointer and lies flat at the centre', () => {
+    expect(tiltFor(0.5, 0.5)).toEqual({ rx: 0, ry: 0 });
+    expect(tiltFor(1, 0)).toEqual({ rx: maxTilt, ry: maxTilt });
+    expect(tiltFor(0, 1)).toEqual({ rx: -maxTilt, ry: -maxTilt });
+  });
+
+  it('never leans past its limit, even for a pointer outside the card', () => {
+    const { rx, ry } = tiltFor(3, -2);
+    expect(Math.abs(rx)).toBeLessThanOrEqual(maxTilt);
+    expect(Math.abs(ry)).toBeLessThanOrEqual(maxTilt);
+  });
+});
+
 describe('colours', () => {
   it('turn a token into shader channels', () => {
     expect(rgb('#ff8000')).toEqual([1, 128 / 255, 0]);
@@ -110,7 +177,67 @@ describe('colours', () => {
     );
     expect(rampColours).toHaveLength(6);
     for (const name of rampColours) {
-      expect(declared.get(`--ramp-${name}`), name).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(declared.get(`--effect-${name}`), name).toMatch(/^#[0-9a-f]{6}$/i);
     }
+  });
+});
+
+describe('sections compiling into view', () => {
+  it('start every cell in time to finish, top rows first', () => {
+    for (const noise of [0, 0.5, 1]) {
+      for (const row of [0, 0.5, 1]) {
+        const start = cellStart(row, noise);
+        expect(start).toBeGreaterThanOrEqual(0);
+        expect(start).toBeLessThanOrEqual(1 - reveal.span);
+      }
+      expect(cellStart(0, noise)).toBeLessThan(cellStart(1, noise));
+    }
+  });
+
+  it('take each cell from source to pixels to clear', () => {
+    const start = 0.2;
+    expect(cellState(0, start)).toEqual({ stage: 'source' });
+    expect(cellState(start + reveal.span * 0.25, start)).toEqual({ stage: 'pixel', alpha: 1 });
+    const fading = cellState(start + reveal.span * 0.75, start);
+    expect(fading.stage).toBe('pixel');
+    if (fading.stage === 'pixel') expect(fading.alpha).toBeCloseTo(0.5);
+    expect(cellState(start + reveal.span, start)).toEqual({ stage: 'clear' });
+  });
+
+  it('leave every cell clear at the end, so the layer can go', () => {
+    for (const noise of [0, 1]) {
+      expect(cellState(1, cellStart(1, noise))).toEqual({ stage: 'clear' });
+    }
+  });
+});
+
+describe('settling onto sections', () => {
+  const slow: Gesture = {
+    scrollY: 1050,
+    viewport: 900,
+    maxScroll: 6000,
+    starts: [0, 1000, 2400],
+    peakSpeed: 0.5,
+    travelled: 300,
+  };
+
+  it('settles a slow scroll that stops near a section start onto it', () => {
+    expect(settleTarget(slow)).toBe(1000);
+    expect(settleTarget({ ...slow, scrollY: 2300 })).toBe(2400);
+  });
+
+  it('leaves a stop far from every start where it is', () => {
+    expect(settleTarget({ ...slow, scrollY: 1000 + settle.near * 900 + 50 })).toBeUndefined();
+  });
+
+  it('never catches a fast scroll, by speed or by distance', () => {
+    const fastSpeed = ((settle.fastSpeed * 900) / 1000) * 1.1;
+    expect(settleTarget({ ...slow, peakSpeed: fastSpeed })).toBeUndefined();
+    expect(settleTarget({ ...slow, travelled: settle.farTravel * 900 + 1 })).toBeUndefined();
+  });
+
+  it('leaves the very top and the very end alone', () => {
+    expect(settleTarget({ ...slow, scrollY: 0, starts: [80] })).toBeUndefined();
+    expect(settleTarget({ ...slow, scrollY: 6000, starts: [5950] })).toBeUndefined();
   });
 });

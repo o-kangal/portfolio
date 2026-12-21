@@ -85,7 +85,67 @@ export class Quality {
   }
 }
 
-/** The ramp the effect paints with, in order: each is a `--ramp-<name>` token in tokens.css. */
+/**
+ * A click sends a ring out from where it landed; the ring compiles what it passes (and, on the
+ * painted page, bends the paint outward), then fades. A moving mouse leaves faint rings behind
+ * it: weaker, smaller and shorter-lived, at most one per `trail.every` pixels and `trail.gap`
+ * seconds. Sizes are CSS pixels and seconds of animation time, so a paused effect freezes them.
+ */
+export const ripple = {
+  max: 8,
+  life: 3.5,
+  speed: 420,
+  width: 60,
+  lift: 0.5,
+  trail: { strength: 0.35, every: 90, gap: 0.12 },
+} as const;
+
+interface Ring {
+  x: number;
+  y: number;
+  born: number;
+  strength: number;
+}
+
+export class Ripples {
+  private list: Ring[] = [];
+  private lastTrail: { x: number; y: number; at: number } | undefined;
+
+  /** Starts a ring at (x, y); a trail ring gives way first when `max` are already running. */
+  add(x: number, y: number, now: number, strength = 1): void {
+    this.list = this.list.filter((r) => now - r.born < ripple.life * r.strength);
+    this.list.push({ x, y, born: now, strength });
+    if (this.list.length > ripple.max) {
+      const faint = this.list.findIndex((r) => r.strength < 1);
+      this.list.splice(faint === -1 ? 0 : faint, 1);
+    }
+  }
+
+  /** Follows a moving mouse; drops a faint ring once it has gone far enough, not too often. */
+  trail(x: number, y: number, now: number): void {
+    const last = this.lastTrail;
+    if (last) {
+      const far = Math.hypot(x - last.x, y - last.y) >= ripple.trail.every;
+      if (!far || now - last.at < ripple.trail.gap) return;
+      this.add(x, y, now, ripple.trail.strength);
+    }
+    this.lastTrail = { x, y, at: now };
+  }
+
+  /** Every slot as x, y, age, strength, scaled to device pixels; a free slot has age -1. */
+  slots(now: number, scale: number): number[] {
+    const out: number[] = [];
+    for (let i = 0; i < ripple.max; i++) {
+      const r = this.list[i];
+      const age = r ? now - r.born : -1;
+      const live = r !== undefined && age >= 0 && age < ripple.life * r.strength;
+      out.push(live ? r.x * scale : 0, live ? r.y * scale : 0, live ? age : -1, r?.strength ?? 0);
+    }
+    return out;
+  }
+}
+
+/** The ramp the effect paints with, in order: each is an `--effect-<name>` token in tokens.css. */
 export const rampColours = ['cobalt', 'teal', 'lime', 'saffron', 'tangerine', 'vermilion'] as const;
 
 /** A #rrggbb colour as the 0–1 channels a shader takes. */

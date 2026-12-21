@@ -41,6 +41,7 @@ const { locale } = Astro.props;
 
 <script>
   import { startCompileEffect } from '../../effects/compile';
+  import { startSettle } from '../../effects/settle';
 
   const root = document.querySelector<HTMLElement>('[data-compile]');
   if (root) {
@@ -48,5 +49,7 @@ const { locale } = Astro.props;
     const start = () => startCompileEffect(root);
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
     else setTimeout(start, 300);
+    // A slow scroll that stops near a section settles onto it; a fast one goes straight through.
+    startSettle(document, 'main > section');
   }
 </script>

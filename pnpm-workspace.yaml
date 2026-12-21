@@ -5,3 +5,11 @@ minimumReleaseAgeStrict: true
 
 # Dependencies allowed to run install scripts, each checked before it is added (e.g. `esbuild: true`).
 allowBuilds: {}
+
+# Patched versions forced below what a dependency asks for. Remove an entry once the dependency
+# ships the fix itself (`pnpm why <pkg>`).
+overrides:
+  # astro > svgo 4.1.0 > css-select 6 wants css-what 7; 8.1.0 fixes GHSA-4x64-245j-54h4,
+  # GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff. Its only breaking change is ESM-only, and svgo
+  # and css-select load it as ESM.
+  css-what: 8.1.0

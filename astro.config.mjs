@@ -1,0 +1,23 @@
+// @ts-check
+import mdx from '@astrojs/mdx';
+import { defineConfig } from 'astro/config';
+
+// Static site: English at the root, Turkish under /tr/ (SPEC §4.1). Language is never chosen by
+// redirect (SPEC §4.2), so the default locale is unprefixed and nothing redirects to it.
+export default defineConfig({
+  site: 'https://okangal.com',
+  output: 'static',
+  // Each page is built as its file is named, so src/pages/tr/404.astro becomes tr/404.html, the
+  // file Cloudflare Pages serves for unknown paths under /tr/. Pages that need a clean URL are
+  // written as <name>/index.astro.
+  build: { format: 'preserve' },
+  integrations: [mdx()],
+  i18n: {
+    locales: ['en', 'tr'],
+    defaultLocale: 'en',
+    routing: {
+      prefixDefaultLocale: false,
+      redirectToDefaultLocale: false,
+    },
+  },
+});

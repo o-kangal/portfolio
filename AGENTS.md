@@ -3,6 +3,7 @@
 <!-- Created from dev-kit 0.5.0. Agents may not edit this file (.claude/settings.json); change it yourself. -->
 
 ## System & Architecture Overview
+
 - **Product:** okangal.com — Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and articles, built for people and AI agents alike.
 - **Stack:** Astro 7 (static output) with strict TypeScript (6.0.x until typescript-eslint supports 7), MDX for articles, Vitest, ESLint and Prettier with their Astro plugins, pnpm, Node 26 in CI. Effects are hand-written Canvas/WebGL in Astro islands, without animation libraries. Hosting: Cloudflare Pages (project `okangal`), deployed by GitHub Actions with wrangler; Pages Functions in `functions/` for markdown negotiation and the MCP endpoint. Exact versions live in `package.json`.
 - **Primary Language Invariant:** All source code, interfaces, comments, commit messages and error messages are written in **English (en-US)**.
@@ -90,7 +91,8 @@ Always run these commands from the repository root:
 <!-- Things that cost time once, so they don't cost it again. The next-task skill reads this list
      before every task. Add an entry whenever a task hits a non-obvious problem. -->
 
-- None yet.
+- **Astro builds `src/pages/tr/404.astro` as `tr/404/index.html` by default**, which Cloudflare Pages never serves as a 404 page (it looks for `404.html` in the requested folder, then upwards). `build.format: 'preserve'` in `astro.config.mjs` keeps file names, so a page that needs a clean URL is written as `<name>/index.astro`.
+- **CI also runs `pnpm audit`**, which the commands above do not list: run it before pushing. An advisory in a transitive dependency whose parent has no fixed release yet is fixed with an entry under `overrides` in `pnpm-workspace.yaml` (with its reason and when to remove it), after checking that the patched version works with that parent; never by ignoring the advisory.
 
 ---
 

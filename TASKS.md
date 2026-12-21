@@ -5,6 +5,7 @@
      only completion marker: `⏳ Pending` or `✅ Completed (YYYY-MM-DD)`. -->
 
 ## Plan Architecture & Prerequisites
+
 - **Goal:** replace the previous single-page okangal.com with a bilingual (EN at `/`, TR at `/tr/`) Astro site that is a hub for projects, work and articles; makes every visitor feel it was built by a wizard (SPEC §1); is complete as static HTML; and passes every scored check of isitagentready.com.
 - **Execution Strategy:** Tooling -> Content model -> Deploy preview -> Content -> Pages -> Articles -> Design system -> Effects -> Accessibility -> SEO -> Agent surfaces -> Headers & security review -> CV PDF -> Analytics -> Cutover & launch.
 - **Prerequisites:**
@@ -15,6 +16,7 @@
 ---
 
 ## Open Decisions (resolve before the task named in each item)
+
 1. **Deploy before cutover (before Task 3):** the deploy's live check (`scripts/check-live.mjs`) compares the build with `SITE_URL`, which is `https://okangal.com`, still the previous site. Proposal: set `SITE_URL` to `https://okangal.pages.dev` in `.dev-kit.json` and re-render until Task 17 switches it back; or deploy only at cutover.
 2. **Dark theme (before Task 7):** light "paper" theme only, or a dark theme as well?
 3. **AI training policy (before Task 12):** search and AI-search crawlers are allowed; may content also be used for training (`Content-Signal: ai-train`, GPTBot / ClaudeBot / Google-Extended rules)?
@@ -25,7 +27,8 @@
 ## Ordered Task Breakdown
 
 ### Task 1: Astro Project Setup & Tooling
-- **Status:** ⏳ Pending
+
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Setup
 - **Human Step:** None
 - **Entry Points:** None
@@ -41,6 +44,7 @@
   4. Placeholder home and 404 pages for both locales (no content yet), so CI and the build run end to end.
   5. Run a plain `pnpm install` with the pinned pnpm and check that `pnpm-lock.yaml` has a `packageManagerDependencies` section.
 - **Verification:**
+
 ```bash
 pnpm install --frozen-lockfile && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build
 test -f dist/index.html && test -f dist/tr/index.html && test -f dist/404.html
@@ -49,6 +53,7 @@ test -f dist/index.html && test -f dist/tr/index.html && test -f dist/404.html
 ---
 
 ### Task 2: Typed Bilingual Content Model & i18n
+
 - **Status:** ⏳ Pending
 - **Type:** Schema
 - **Human Step:** None
@@ -63,6 +68,7 @@ test -f dist/index.html && test -f dist/tr/index.html && test -f dist/404.html
   2. UI dictionaries for `en` and `tr` with identical keys; route helpers that return a page's counterpart in the other locale.
   3. Tests: every entry has its counterpart in the other locale; every UI key exists in both dictionaries; URLs are https; dates are valid; no phone number in any content field.
 - **Verification:**
+
 ```bash
 pnpm run typecheck && pnpm run test
 ```
@@ -70,6 +76,7 @@ pnpm run typecheck && pnpm run test
 ---
 
 ### Task 3: Deploy Pipeline & Preview on okangal.pages.dev
+
 - **Status:** ⏳ Pending
 - **Type:** CD
 - **Human Step:** Create the Cloudflare API token and add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (`docs/deploy.md`, one-time setup steps 2–3); resolve Open Decision 1.
@@ -83,6 +90,7 @@ pnpm run typecheck && pnpm run test
   2. Add both home pages and 404 pages to `PAGES` in `scripts/check-live.mjs`.
   3. The first deploy creates the Direct Upload project `okangal`; `okangal.com` stays on the previous site.
 - **Verification:**
+
 ```bash
 gh run list --workflow=deploy.yml --limit 1
 curl -sI https://okangal.pages.dev/ | head -20
@@ -91,6 +99,7 @@ curl -sI https://okangal.pages.dev/ | head -20
 ---
 
 ### Task 4: Content Intake from the CV
+
 - **Status:** ⏳ Pending
 - **Type:** Content
 - **Human Step:** The owner sends the current CV and answers every gap and every question about claims; the owner approves the final English and Turkish texts.
@@ -103,6 +112,7 @@ curl -sI https://okangal.pages.dev/ | head -20
   2. Turkish texts are written as Turkish, not as literal translations; the owner reviews both.
   3. Remove the test-only sample entries from Task 2.
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -110,6 +120,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 5: Page Structure (HTML First)
+
 - **Status:** ⏳ Pending
 - **Type:** Frontend
 - **Human Step:** None
@@ -125,6 +136,7 @@ pnpm run test && pnpm run build
   4. Minimal neutral styling only; the design comes in Task 7.
   5. Tests on the built HTML: content present without JavaScript, every page linked to its counterpart, one `h1` per page.
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -132,6 +144,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 6: Articles & the First Article
+
 - **Status:** ⏳ Pending
 - **Type:** Feature
 - **Human Step:** The owner approves the imported article and its Turkish counterpart.
@@ -145,6 +158,7 @@ pnpm run test && pnpm run build
   2. Import the safe-oss-sandbox guide (EN and TR) as the first article with its images and GIF.
   3. RSS feed per language. The build fails when an article lacks its translation (SPEC §4.1).
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build && test -f dist/rss.xml && test -f dist/tr/rss.xml
 ```
@@ -152,6 +166,7 @@ pnpm run test && pnpm run build && test -f dist/rss.xml && test -f dist/tr/rss.x
 ---
 
 ### Task 7: Design System
+
 - **Status:** ⏳ Pending
 - **Type:** Frontend/Style
 - **Human Step:** The owner reviews the look in both languages on a phone and a desktop (`okangal.pages.dev`); resolve Open Decision 2 first.
@@ -164,6 +179,7 @@ pnpm run test && pnpm run build && test -f dist/rss.xml && test -f dist/tr/rss.x
   2. Self-hosted fonts (mono, display and text faces chosen with the owner), subset for Latin and Turkish characters.
   3. Editorial layout: calm, readable sections; opaque surfaces wherever text will meet effects (SPEC §4.8).
 - **Verification:**
+
 ```bash
 pnpm run lint && pnpm run build
 ```
@@ -171,6 +187,7 @@ pnpm run lint && pnpm run build
 ---
 
 ### Task 8: The "Compile" Effect
+
 - **Status:** ⏳ Pending
 - **Type:** Frontend/Effects
 - **Human Step:** The owner reviews the effect on a phone and a desktop.
@@ -184,6 +201,7 @@ pnpm run lint && pnpm run build
   2. Render-pipeline HUD with a pause control; reduced motion, background tab, off-screen and no-WebGL handling (SPEC §4.7); quality that adapts to the device.
   3. Load the effect after the text; the page is complete without it.
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -191,6 +209,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 9: Interactive Pieces
+
 - **Status:** ⏳ Pending
 - **Type:** Frontend/Effects
 - **Human Step:** The owner provides real screenshots or visuals of the projects and reviews the result.
@@ -203,6 +222,7 @@ pnpm run test && pnpm run build
   2. Project visuals that resolve from code to pixels to the real screenshot on hover and focus.
   3. One playful touch chosen with the owner (for example a small code block whose values steer the effect).
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -210,6 +230,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 10: Accessibility Pass
+
 - **Status:** ⏳ Pending
 - **Type:** Quality
 - **Human Step:** None
@@ -221,6 +242,7 @@ pnpm run test && pnpm run build
   1. Landmarks, one `h1`, heading order, skip link, visible focus, accessible names, AA contrast in every effect state.
   2. Automated axe checks over every built page; a keyboard-only walk through the effects.
 - **Verification:**
+
 ```bash
 pnpm run test
 ```
@@ -228,6 +250,7 @@ pnpm run test
 ---
 
 ### Task 11: SEO & Metadata
+
 - **Status:** ⏳ Pending
 - **Type:** SEO
 - **Human Step:** None
@@ -241,6 +264,7 @@ pnpm run test
   2. JSON-LD: `ProfilePage` and `Person` on the home pages, `Article` on articles, from content only.
   3. Sitemap with both locales.
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build && test -f dist/sitemap-index.xml
 ```
@@ -248,6 +272,7 @@ pnpm run test && pnpm run build && test -f dist/sitemap-index.xml
 ---
 
 ### Task 12: Agent Readiness I: Static Surfaces & WebMCP
+
 - **Status:** ⏳ Pending
 - **Type:** Feature
 - **Human Step:** Resolve Open Decision 3.
@@ -262,6 +287,7 @@ pnpm run test && pnpm run build && test -f dist/sitemap-index.xml
   3. ARD `ai-catalog.json`, RFC 9727 `api-catalog` (the CV as JSON), the Agent Skills index, and Link headers for them in `_headers` with the right content types.
   4. WebMCP: read-only tools in the page (for example list projects, get the CV, switch language).
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -269,6 +295,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 13: Agent Readiness II: Functions (Markdown Negotiation & MCP)
+
 - **Status:** ⏳ Pending
 - **Type:** Feature
 - **Human Step:** After it is live, the owner adds the DNS-AID records in Cloudflare DNS (Task 17).
@@ -283,6 +310,7 @@ pnpm run test && pnpm run build
   3. `public/_routes.json` limits Functions to page routes and `/mcp`; static assets never invoke them. Note the free plan's daily limit and choose fail-open in the dashboard if Pages offers it.
   4. Security review of the Functions with the `owasp-security` skill.
 - **Verification:**
+
 ```bash
 pnpm run test && pnpm run build
 ```
@@ -290,6 +318,7 @@ pnpm run test && pnpm run build
 ---
 
 ### Task 14: Security Headers & Review
+
 - **Status:** ⏳ Pending
 - **Type:** Security
 - **Human Step:** None
@@ -301,6 +330,7 @@ pnpm run test && pnpm run build
   1. Final CSP (self plus the Cloudflare Web Analytics origins), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`; immutable caching for hashed assets; `www` to apex redirect.
   2. Review the whole site with the `owasp-security` skill; confirmed findings become fixes or tasks after the owner approves.
 - **Verification:**
+
 ```bash
 pnpm run build && grep -q "Content-Security-Policy" dist/_headers
 ```
@@ -308,6 +338,7 @@ pnpm run build && grep -q "Content-Security-Policy" dist/_headers
 ---
 
 ### Task 15: CV PDF Trial
+
 - **Status:** ⏳ Pending
 - **Type:** Feature
 - **Human Step:** The owner compares the generated CVs (EN and TR) with the hand-made one and resolves Open Decision 4.
@@ -319,6 +350,7 @@ pnpm run build && grep -q "Content-Security-Policy" dist/_headers
   1. Generate an English and a Turkish CV PDF from the content collections, with the phone number from a source that only the CV reads.
   2. If the owner prefers the hand-made CV, link to it instead and drop the generator.
 - **Verification:**
+
 ```bash
 pnpm run build && ls dist/*.pdf
 ```
@@ -326,6 +358,7 @@ pnpm run build && ls dist/*.pdf
 ---
 
 ### Task 16: Analytics
+
 - **Status:** ⏳ Pending
 - **Type:** Feature
 - **Human Step:** The owner adds the site in Cloudflare Web Analytics and passes on its (public) site token; automatic injection stays off.
@@ -336,6 +369,7 @@ pnpm run build && ls dist/*.pdf
 - **Step-by-Step Instructions:**
   1. Add the Web Analytics beacon as a deferred external script and allow exactly its origins in the CSP.
 - **Verification:**
+
 ```bash
 pnpm run build && pnpm run test
 ```
@@ -343,6 +377,7 @@ pnpm run build && pnpm run test
 ---
 
 ### Task 17: Cutover & Launch Checks
+
 - **Status:** ⏳ Pending
 - **Type:** Launch
 - **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; turn off and later delete the old project; switch `SITE_URL` back (Open Decision 1); add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
@@ -355,6 +390,7 @@ pnpm run build && pnpm run test
   2. isitagentready.com: every scored check passes. Lighthouse on mobile and desktop, Rich Results Test, LinkedIn Post Inspector; record the results here with dates.
   3. Confirm AnkyLock's footer link to okangal.com still lands well.
 - **Verification:**
+
 ```bash
 node scripts/check-live.mjs
 curl -s -H "Accept: text/markdown" https://okangal.com/ | head -5

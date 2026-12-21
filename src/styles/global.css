@@ -53,3 +53,14 @@ pre {
 .token.operator {
   color: #005cc5;
 }
+
+.certifications,
+.certification-links {
+  padding: 0;
+  list-style: none;
+}
+
+.certification-links {
+  display: flex;
+  gap: 1rem;
+}

@@ -166,7 +166,7 @@ pnpm run test && pnpm run build && test -f dist/rss.xml && test -f dist/tr/rss.x
 
 ### Task 6b: Certifications
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Content/Feature
 - **Human Step:** The owner puts the certificates (PDF or image files, and verification links where they exist) in `docs/private/certificates/`, answers what each file must not show publicly, and approves the result.
 - **Entry Points:** the home page's certifications section, `/` and `/tr/`

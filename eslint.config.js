@@ -1,6 +1,7 @@
 // Lint rules (AGENTS.md: strict TypeScript, no `any`). Needs the devDependencies @eslint/js,
 // eslint, globals and typescript-eslint, at exact versions.
 import js from '@eslint/js';
+import astro from 'eslint-plugin-astro';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -15,6 +16,8 @@ export default tseslint.config(
       '**/.wrangler/**',
       '**/.venv/**',
       '**/tests/fixtures/**',
+      '**/.astro/**',
+      '**/docs/private/**',
     ],
   },
   js.configs.recommended,
@@ -37,6 +40,17 @@ export default tseslint.config(
       // Vitest's asymmetric matchers (`expect.stringContaining`) are typed `any`.
       '@typescript-eslint/no-unsafe-assignment': 'off',
     },
+  },
+  ...astro.configs.recommended,
+  {
+    // astro-eslint-parser has no project service; it reads the nearest tsconfig instead.
+    files: ['**/*.astro'],
+    languageOptions: { parserOptions: { projectService: false, project: true } },
+  },
+  {
+    // Scripts inside .astro files are linted as virtual files that no tsconfig project contains.
+    files: ['**/*.astro/*.ts', '**/*.astro/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
   },
   {
     // Plain JavaScript config files are outside the tsconfig project.

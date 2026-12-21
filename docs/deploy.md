@@ -2,14 +2,14 @@
 
 wrangler runs through `npx` at the version pinned in `.github/workflows/deploy.yml`, so the deploy works the same whether or not the project has a `package.json`.
 
-CI builds the site with `pnpm run build` and deploys `dist/` to the Cloudflare Pages project `okangal` (https://okangal.com) once every check has passed on `main` (`.github/workflows/deploy.yml`, called from `ci.yml`). Only `main`'s newest commit is deployed, so an older run cannot roll the site back. A deploy can also be started by hand from the Actions tab ("Deploy", *Run workflow*); it refuses a commit whose CI has not passed.
+CI builds the site with `pnpm run build` and deploys `dist/` to the Cloudflare Pages project `okangal` (https://okangal.com) once every check has passed on `main` (`.github/workflows/deploy.yml`, called from `ci.yml`). Only `main`'s newest commit is deployed, so an older run cannot roll the site back. A deploy can also be started by hand from the Actions tab ("Deploy", _Run workflow_); it refuses a commit whose CI has not passed.
 
 After uploading, `scripts/check-live.mjs` fetches the live page and fails unless it is byte-for-byte the built one: Cloudflare features such as email obfuscation, Rocket Loader or Web Analytics rewrite pages and inject scripts. Turn those off for the zone (or add the page they break to the check's list after review).
 
 ## One-time setup
 
 1. `dist/` holds only what is published, with `index.html` at its top. The deploy refuses dotfiles, source maps and `node_modules` in it. Add every page the site has to `PAGES` in `scripts/check-live.mjs`.
-2. Create a Cloudflare API token with only **Cloudflare Pages: Edit** on this one account. In the token form: *Start from scratch*, then *Start with an Account policy*, pick this account rather than "All accounts", search "Pages" and choose **Cloudflare Pages: Edit** (read access comes with it; *Account Custom Pages* and *Access: Custom Pages* are something else). Give it an expiry of about a year and record the date under "Applied" in `docs/github-settings.md`, so the deploy doesn't fail by surprise. An *Account API token*, owned by the account rather than your user, is the alternative when others run the account too.
+2. Create a Cloudflare API token with only **Cloudflare Pages: Edit** on this one account. In the token form: _Start from scratch_, then _Start with an Account policy_, pick this account rather than "All accounts", search "Pages" and choose **Cloudflare Pages: Edit** (read access comes with it; _Account Custom Pages_ and _Access: Custom Pages_ are something else). Give it an expiry of about a year and record the date under "Applied" in `docs/github-settings.md`, so the deploy doesn't fail by surprise. An _Account API token_, owned by the account rather than your user, is the alternative when others run the account too.
 3. Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`: `gh secret set CLOUDFLARE_API_TOKEN` (it prompts, so the value stays out of the shell history).
 4. The first deploy creates the Direct Upload project `okangal`. Attach the custom domain in the Cloudflare dashboard (Pages → `okangal` → Custom domains).
 5. If the site was deployed by Cloudflare's Git integration before, move the custom domain over and turn off that project's automatic deployments, so only CI deploys.

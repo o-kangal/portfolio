@@ -21,3 +21,12 @@ export function formatPeriod(
 ): string {
   return `${formatCvDate(start, locale)} – ${end === undefined ? present : formatCvDate(end, locale)}`;
 }
+
+/** A calendar day as the locale writes it: "10 November 2026" / "10 Kasım 2026". */
+export const formatDay = (date: Date, locale: Locale): string =>
+  new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);

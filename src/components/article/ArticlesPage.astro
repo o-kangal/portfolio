@@ -1,0 +1,26 @@
+---
+import ArticleList from './ArticleList.astro';
+import Base from '../../layouts/Base.astro';
+import type { Locale } from '../../i18n/locales';
+import { localizePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+import { articles, profile } from '../../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const person = (await profile(locale)).data;
+const all = await articles(locale);
+---
+
+<Base locale={locale} title={`${t(locale, 'section.articles')} · ${person.name}`} path="/articles/">
+  <h1>{t(locale, 'section.articles')}</h1>
+  <p>
+    <a href={localizePath('/rss.xml', locale)} type="application/rss+xml">
+      {t(locale, 'article.feed')}
+    </a>
+  </p>
+  <ArticleList locale={locale} articles={all} heading="h2" />
+</Base>

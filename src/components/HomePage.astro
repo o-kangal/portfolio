@@ -2,11 +2,13 @@
 // The home page of one locale (SPEC §3.1): who, what was built, where, how to get in touch.
 import { render } from 'astro:content';
 
+import ArticleList from './article/ArticleList.astro';
 import ProjectSummary from './ProjectSummary.astro';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/locales';
+import { localizePath } from '../i18n/routes';
 import { t } from '../i18n/ui';
-import { education, experience, profile, projects, skills } from '../lib/content';
+import { articles, education, experience, profile, projects, skills } from '../lib/content';
 import { formatPeriod } from '../lib/dates';
 
 interface Props {
@@ -21,6 +23,8 @@ const more = allProjects.filter((p) => !p.data.featured);
 const jobs = await Promise.all(
   (await experience(locale)).map(async (job) => ({ job, Body: (await render(job)).Content })),
 );
+/** The newest articles; the rest are a click away. */
+const latest = (await articles(locale)).slice(0, 3);
 const groups = await skills(locale);
 const schools = await education(locale);
 const present = t(locale, 'period.present');
@@ -61,6 +65,16 @@ const present = t(locale, 'period.present');
       <ProjectSummary locale={locale} project={project} heading="h3" />
     ))}
   </section>
+
+  {latest.length > 0 && (
+    <section aria-labelledby="articles-title">
+      <h2 id="articles-title">{t(locale, 'section.articles')}</h2>
+      <ArticleList locale={locale} articles={latest} heading="h3" />
+      <p>
+        <a href={localizePath('/articles/', locale)}>{t(locale, 'article.all')}</a>
+      </p>
+    </section>
+  )}
 
   <section aria-labelledby="experience-title">
     <h2 id="experience-title">{t(locale, 'section.experience')}</h2>

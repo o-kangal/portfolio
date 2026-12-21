@@ -58,7 +58,9 @@ describe('every page', () => {
   it('keeps the spaces between its words and links, which HTML compression can drop', () => {
     for (const file of pages) {
       expect(html(file).match(/<\/a><a[\s>]/g), file).toBeNull();
-      expect(text(file).match(/[:;](?=[^\s\d])/g), file).toBeNull();
+      // Prose only: code (`image:tag`, `http://`) keeps its colons as written.
+      const prose = textOf(html(file).replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, ' '));
+      expect(prose.match(/[:;](?=[^\s\d])/g), file).toBeNull();
     }
   });
 

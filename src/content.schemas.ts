@@ -80,6 +80,10 @@ const article = () =>
       published: z.coerce.date(),
       updated: z.coerce.date().optional(),
       tags: z.array(text).default([]),
+      /** An article published under its own license, unlike the site's other content. */
+      license: z.strictObject({ name: text, url: httpsUrl }).optional(),
+      /** Where the article was first published, when that was elsewhere. */
+      source: httpsUrl.optional(),
     })
     .refine(
       (a) => a.updated === undefined || a.updated >= a.published,

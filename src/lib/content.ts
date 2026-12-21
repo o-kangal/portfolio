@@ -1,7 +1,8 @@
 // Reads the content collections for one locale. Entry ids are "<locale>/<name>" (SPEC §4.1).
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-import type { Locale } from '../i18n/locales';
+import { untranslated } from './translations';
+import { locales, type Locale } from '../i18n/locales';
 
 type Name = 'profile' | 'experience' | 'projects' | 'skills' | 'education' | 'articles';
 
@@ -37,6 +38,24 @@ export async function experience(locale: Locale): Promise<CollectionEntry<'exper
 
 export async function skills(locale: Locale): Promise<CollectionEntry<'skills'>[]> {
   return (await entries('skills', locale)).sort((a, b) => a.data.order - b.data.order);
+}
+
+/**
+ * Newest first. Fails the build when an article misses its translation in another locale
+ * (SPEC §4.1): a page would otherwise link to a counterpart that does not exist.
+ */
+export async function articles(locale: Locale): Promise<CollectionEntry<'articles'>[]> {
+  const all = await getCollection('articles');
+  const missing = untranslated(
+    all.map((a) => a.id),
+    locales,
+  );
+  if (missing.length > 0) {
+    throw new Error(`Articles missing a translation: ${missing.join(', ')}`);
+  }
+  return all
+    .filter((a) => inLocale(a.id, locale))
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 }
 
 export async function education(locale: Locale): Promise<CollectionEntry<'education'>[]> {

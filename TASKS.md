@@ -144,7 +144,7 @@ pnpm run test && pnpm run build
 
 ### Task 6: Articles & the First Article
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Feature
 - **Human Step:** The owner approves the imported article and its Turkish counterpart.
 - **Entry Points:** `/articles/`, `/articles/<slug>/`, `/tr/articles/`, `/tr/articles/<slug>/`, `/rss.xml`, `/tr/rss.xml`, the home page's article section
@@ -160,6 +160,30 @@ pnpm run test && pnpm run build
 
 ```bash
 pnpm run test && pnpm run build && test -f dist/rss.xml && test -f dist/tr/rss.xml
+```
+
+---
+
+### Task 6b: Certifications
+
+- **Status:** ⏳ Pending
+- **Type:** Content/Feature
+- **Human Step:** The owner puts the certificates (PDF or image files, and verification links where they exist) in `docs/private/certificates/`, answers what each file must not show publicly, and approves the result.
+- **Entry Points:** the home page's certifications section, `/` and `/tr/`
+- **Read-Only Context Files:** `SPEC.md` §4.3–4.6, `src/content.schemas.ts`, `docs/private/certificates/`
+- **Target Files (Create/Modify):**
+  - `src/content.schemas.ts`, `src/content.config.ts` (a `certifications` collection: name, issuer, date, verification URL, image)
+  - `src/content/certifications/**`, `src/assets/certifications/**`, `public/certifications/**` (full-size files)
+  - `src/components/HomePage.astro`, `src/components/Certifications.astro`, `src/i18n/ui.ts`
+  - `tests/content.test.ts`, `tests/pages.test.ts`
+- **Step-by-Step Instructions:**
+  1. Read every file before publishing it; list anything personal beyond name and date (ID numbers, birth dates, addresses) and ask whether to cover it or to show only the verification link.
+  2. A section beside education and languages: a preview image, name, issuer, date and the verification link; the preview opens the full-size image or PDF (a plain link, so it works without JavaScript; a viewer can come with the design).
+  3. A PDF certificate gets a preview image of its first page.
+- **Verification:**
+
+```bash
+pnpm run test && pnpm run build
 ```
 
 ---
@@ -403,7 +427,7 @@ curl -s -H "Accept: text/markdown" https://okangal.com/ | head -5
 Task 1 (Setup)
    └──► Task 2 (Content model)
           ├──► Task 3 (Deploy preview)
-          └──► Task 4 (Content) ──► Task 5 (Pages) ──► Task 6 (Articles)
+          └──► Task 4 (Content) ──► Task 5 (Pages) ──► Task 6 (Articles) ──► Task 6b (Certifications)
                                         └──► Task 7 (Design) ──► Task 8 (Compile effect) ──► Task 9 (Interactive)
                                                                                                   └──► Task 10 (Accessibility)
 Task 5 ──► Task 11 (SEO) ──► Task 12 (Agent static) ──► Task 13 (Agent Functions)

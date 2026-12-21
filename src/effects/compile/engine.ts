@@ -1,6 +1,6 @@
 // Draws the compile effect on a canvas with WebGL. It owns no DOM besides its canvas: the page
 // tells it the target progress, the pointer and whether to run (src/effects/compile/index.ts).
-import { approach, Quality, rgb } from './progress';
+import { approach, cellSize, Quality, rgb } from './progress';
 import { fragmentShader, vertexShader } from './shader';
 
 export interface Palette {
@@ -189,10 +189,7 @@ export class CompileEngine {
   private render(): void {
     const gl = this.gl;
     const scale = this.quality.scale;
-    const cell = Math.max(
-      2,
-      Math.round(26 - 24 * Math.min(1, Math.max(0, (this.progress - 0.3) / 0.54))),
-    );
+    const cell = cellSize(this.progress);
     gl.uniform2f(this.at.uRes, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.at.uPointer, this.pointer.x * scale, this.pointer.y * scale);
     gl.uniform1f(this.at.uTime, this.time);

@@ -34,6 +34,17 @@ export const targetProgress = (seconds: number, scrolled: number): number =>
 export const approach = (current: number, target: number, dt: number, rate = 6): number =>
   current + (target - current) * (1 - Math.exp(-dt * rate));
 
+/**
+ * The pixel size in CSS pixels: it starts close to a line of the source (13px text on 19px lines)
+ * so the first pixels read as the code breaking up, and shrinks to `end` as the paint takes over.
+ */
+export const cells = { start: 14, end: 2, from: 0.3, to: 0.84 } as const;
+
+export function cellSize(progress: number): number {
+  const t = clamp((progress - cells.from) / (cells.to - cells.from));
+  return Math.max(cells.end, Math.round(cells.start - (cells.start - cells.end) * t));
+}
+
 /** The stage a progress value shows. */
 export function stageOf(progress: number): Stage {
   const index = Math.min(stages.length - 1, Math.floor(clamp(progress) * stages.length));

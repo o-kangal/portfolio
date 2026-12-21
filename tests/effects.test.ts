@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   approach,
+  cells,
+  cellSize,
   intro,
   introProgress,
   modeFor,
@@ -46,6 +48,20 @@ describe('progress', () => {
     expect(oneStep).toBeCloseTo(twoSteps, 10);
     expect(oneStep).toBeGreaterThan(0);
     expect(oneStep).toBeLessThan(1);
+  });
+
+  it('starts the pixels near the size of a source line and shrinks them as paint takes over', () => {
+    expect(cellSize(0)).toBe(cells.start);
+    expect(cellSize(cells.from)).toBe(cells.start);
+    expect(cellSize(cells.to)).toBe(cells.end);
+    expect(cellSize(1)).toBe(cells.end);
+    // The source is 13px text on 19px lines: the first pixels stay within a line.
+    expect(cells.start).toBeLessThanOrEqual(19);
+    let previous = Infinity;
+    for (let p = 0; p <= 1; p += 0.05) {
+      expect(cellSize(p)).toBeLessThanOrEqual(previous);
+      previous = cellSize(p);
+    }
   });
 
   it('maps every stage to its share of the progress, in order', () => {

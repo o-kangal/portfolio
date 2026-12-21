@@ -190,7 +190,7 @@ pnpm run test && pnpm run build
 
 ### Task 7: Design System
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Frontend/Style
 - **Human Step:** The owner reviews the look in both languages on a phone and a desktop (`okangal.pages.dev`); resolve Open Decision 2 first.
 - **Entry Points:** every page
@@ -240,10 +240,12 @@ pnpm run test && pnpm run build
 - **Read-Only Context Files:** `SPEC.md` §1, §4.7–4.8, the ChatGPT and Gemini drafts
 - **Target Files (Create/Modify):**
   - `src/effects/slider/**`, `src/effects/resolve/**`, `src/components/projects/**`, `src/assets/projects/**`
+  - `src/content.schemas.ts` (an optional `logo` for projects), `src/content/projects/**`
 - **Step-by-Step Instructions:**
   1. A code ↔ image slider the visitor controls, keyboard accessible.
   2. Project visuals that resolve from code to pixels to the real screenshot on hover and focus.
-  3. One playful touch chosen with the owner (for example a small code block whose values steer the effect).
+  3. Each project shows its logo on its card and its page where it has one (today AnkyLock, Cheapest Hours and Tents & Trees, from their repositories); the others get a small pixel mark generated from the project's name, always the same for the same name, replaced once a real logo exists.
+  4. One playful touch chosen with the owner (for example a small code block whose values steer the effect).
 - **Verification:**
 
 ```bash

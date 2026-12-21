@@ -2,6 +2,8 @@
 // then into flowing paint as uProgress goes from 0 to 1. Colours come in as uniforms from the
 // design tokens, so the palette has one source (src/styles/tokens.css).
 
+import { ripple } from './progress';
+
 export const vertexShader = `
 attribute vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }
@@ -14,6 +16,7 @@ uniform vec2 uPointer;
 uniform float uTime, uProgress, uLens, uScale, uScroll, uCodeHeight, uCell;
 uniform vec3 uPaper;
 uniform vec3 uRamp[6];
+uniform vec4 uRipple[${ripple.max}];
 uniform sampler2D uCode;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -37,25 +40,51 @@ vec3 ramp(float t) {
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
-// Progress here: the scroll position, lifted a little near the pointer (a small, soft lens).
+// Rings: each slot is x, y, age (age < 0: free), strength (1 for a click, less for the mouse's
+// trail, whose rings are also smaller, slower and shorter-lived). x: their strength at p, 0 to 1;
+// yz: the outward direction, weighted by strength.
+vec3 rings(vec2 p) {
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < ${ripple.max}; i++) {
+    vec4 r = uRipple[i];
+    if (r.z < 0.0) continue;
+    vec2 away = p - r.xy;
+    float dist = length(away) + 0.001;
+    float size = 0.4 + 0.6 * r.w;
+    float d = (dist - r.z * ${ripple.speed.toFixed(1)} * size * uScale) / (${ripple.width.toFixed(1)} * size * uScale);
+    float fade = 1.0 - r.z / (${ripple.life.toFixed(1)} * r.w);
+    float k = exp(-d * d) * fade * fade * r.w;
+    sum += vec3(k, away / dist * k);
+  }
+  return vec3(min(sum.x, 1.0), sum.yz);
+}
+// Progress here: the scroll position, lifted a little near the pointer (a small, soft lens) and
+// where a ring passes, so the rings compile the code and pixels they cross.
 float localProgress(vec2 p) {
   vec2 d = (p - uPointer) / uRes.y;
-  return clamp(uProgress + exp(-dot(d, d) * 110.0) * uLens * 0.18, 0.0, 1.0);
+  float lift = rings(p).x * ${ripple.lift.toFixed(2)};
+  return clamp(uProgress + exp(-dot(d, d) * 110.0) * uLens * 0.18 + lift, 0.0, 1.0);
+}
+// Where the paint is sampled: the mouse swirls it a little around the cursor and the rings push
+// it outward as they pass, so on the painted page both bend the paint instead of drawing pixels.
+vec2 flow(vec2 p) {
+  vec2 uv = (p - 0.5 * uRes) / uRes.y;
+  vec2 m = (uPointer - 0.5 * uRes) / uRes.y;
+  vec2 d = uv - m;
+  float a = exp(-dot(d, d) * 20.0) * uLens * 1.2;
+  uv = m + mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
+  return uv - rings(p).yz * 0.06;
 }
 // x: position on the ramp, y: paper highlight, z: brightness.
 vec3 paintField(vec2 p) {
-  vec2 uv = (p - 0.5 * uRes) / uRes.y * 1.55 + vec2(0.0, uProgress * 0.8);
+  vec2 uv = flow(p) * 1.55 + vec2(0.0, uProgress * 0.8);
   float t = uTime * 0.055;
   vec2 q = vec2(fbm(uv + vec2(0.0, t)), fbm(uv + vec2(5.2, 1.3) - t));
   float f = fbm(uv + 2.7 * q + vec2(1.7 - t * 1.3, 9.2 + t));
   return vec3(smoothstep(0.24, 0.76, f + 0.3 * (q.x - 0.5)), smoothstep(0.66, 0.92, q.y) * 0.5, smoothstep(0.2, 0.8, f));
 }
-// Painted colours are softened: a fifth less saturated, then 40% toward the paper, so the pixel
-// and paint stages stay vivid without glaring beside a calm page.
-vec3 soften(vec3 c) {
-  vec3 grey = vec3(dot(c, vec3(0.299, 0.587, 0.114)));
-  return mix(mix(grey, c, 0.8), uPaper, 0.4);
-}
+// The effect palette is soft by hue; a slight pull toward the paper ties it to the page.
+vec3 soften(vec3 c) { return mix(c, uPaper, 0.06); }
 vec3 shade(vec3 v) { return soften(mix(ramp(v.x), uPaper, v.y) * (0.95 + 0.1 * v.z)); }
 
 void main() {

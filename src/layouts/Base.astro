@@ -80,7 +80,12 @@ const home = localizePath('/', locale);
 </html>
 
 <script>
-  // Nothing on the page depends on scripts; this only reveals the language suggestion.
+  // Nothing on the page depends on scripts; this reveals the language suggestion, lets cards
+  // lean toward a fine pointer and lets sections rise into view.
   import { showLanguageSuggestions } from '../lib/language-suggestion';
+  import { startCardTilt } from '../effects/tilt';
+  import { startReveal } from '../effects/reveal';
   showLanguageSuggestions(document, navigator.languages, localStorage);
+  startCardTilt(document);
+  startReveal(document);
 </script>

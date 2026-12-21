@@ -24,6 +24,15 @@
   --ramp-tangerine: #ff7a1f;
   --ramp-vermilion: #ff3d24;
 
+  /* The same six steps for the background effect, shifted to softer hues (mint for lime, rose
+     for vermilion) while keeping their colour; only lightly mixed toward the paper. */
+  --effect-cobalt: #4f6bed;
+  --effect-teal: #2bb3a8;
+  --effect-lime: #8fd18a;
+  --effect-saffron: #f7c548;
+  --effect-tangerine: #f5936b;
+  --effect-vermilion: #ec6a7e;
+
   /* Semantic roles: what components use. */
   --surface-page: var(--paper-200);
   --surface-raised: var(--paper-100);

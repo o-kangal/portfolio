@@ -37,10 +37,10 @@ vec3 ramp(float t) {
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
-// Progress here: the scroll position, lifted a little near the pointer (a lens).
+// Progress here: the scroll position, lifted a little near the pointer (a small, soft lens).
 float localProgress(vec2 p) {
   vec2 d = (p - uPointer) / uRes.y;
-  return clamp(uProgress + exp(-dot(d, d) * 20.0) * uLens * 0.3, 0.0, 1.0);
+  return clamp(uProgress + exp(-dot(d, d) * 110.0) * uLens * 0.18, 0.0, 1.0);
 }
 // x: position on the ramp, y: paper highlight, z: brightness.
 vec3 paintField(vec2 p) {
@@ -50,7 +50,13 @@ vec3 paintField(vec2 p) {
   float f = fbm(uv + 2.7 * q + vec2(1.7 - t * 1.3, 9.2 + t));
   return vec3(smoothstep(0.24, 0.76, f + 0.3 * (q.x - 0.5)), smoothstep(0.66, 0.92, q.y) * 0.5, smoothstep(0.2, 0.8, f));
 }
-vec3 shade(vec3 v) { return mix(ramp(v.x), uPaper, v.y) * (0.9 + 0.2 * v.z); }
+// Painted colours are softened: a fifth less saturated, then 40% toward the paper, so the pixel
+// and paint stages stay vivid without glaring beside a calm page.
+vec3 soften(vec3 c) {
+  vec3 grey = vec3(dot(c, vec3(0.299, 0.587, 0.114)));
+  return mix(mix(grey, c, 0.8), uPaper, 0.4);
+}
+vec3 shade(vec3 v) { return soften(mix(ramp(v.x), uPaper, v.y) * (0.95 + 0.1 * v.z)); }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);

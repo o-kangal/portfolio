@@ -2,6 +2,10 @@
 // Every page: language, alternates for each locale (SPEC §4.1), header, footer. Content comes
 // from the page; this layout holds only interface strings.
 import LanguageSuggestion from '../components/LanguageSuggestion.astro';
+// Self-hosted fonts (SPEC §4.12): the browser fetches only the subsets a page's text needs.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/pixelify-sans';
 import '../styles/global.css';
 import { defaultLocale, type Locale } from '../i18n/locales';
 import { alternates, localizePath } from '../i18n/routes';

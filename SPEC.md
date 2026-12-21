@@ -80,9 +80,9 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
 - **Security & Privacy:** strict Content Security Policy and security headers; no cookies; cookieless analytics only; the phone number only in the CV PDF (rule 5).
 - **Supported platforms / browsers:** current Chrome, Edge, Firefox and Safari on desktop; Safari on iOS and Chrome on Android. Without WebGL the site shows static visuals.
 - **Agent readiness:** every scored check of isitagentready.com passes; optional checks for sign-in and commerce do not apply.
+- **Theme:** one light "paper" theme in soft, warm tones, never pure white; colours come from semantic tokens, so a dark theme can be added later (TASKS.md Open Decision 2).
 
 ## 6. Open Questions
 
 - **AI training policy:** search and AI-search crawlers are welcome; may the content also be used to train models (`Content-Signal: ai-train=yes|no`, GPTBot/ClaudeBot/Google-Extended rules)? Resolve before the agent-readiness task.
-- **Theme:** the identity is a light "paper" theme. Should a dark theme exist as well? Resolve before the design-system task.
 - **CV PDF:** generated from content or hand-made, decided after the trial in TASKS.md.

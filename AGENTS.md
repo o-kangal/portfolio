@@ -97,6 +97,9 @@ Always run these commands from the repository root:
 - **Astro drops whitespace between elements on separate lines**, so links or words written on their own lines can end up glued. Put inline pieces in one expression or in list items; `tests/pages.test.ts` checks for glued links and a missing space after a colon.
 - **YAML flow lists split at every comma**, also inside parentheses: `[Linux (RHEL, CentOS)]` is two items. Write such items as a block list; `tests/content.test.ts` checks that parentheses stay balanced.
 - **The tests build the site once**, in `tests/support/global-setup.ts`, into `node_modules/.cache/`: Astro moves files into its output by renaming, which fails across file systems such as `/tmp`, and parallel builds share `.astro/`. Test files read it with `builtSite()`.
+- **Shiki, the default code highlighter, writes an inline style on every token**, which the Content Security Policy blocks. `astro.config.mjs` uses Prism (`markdown.syntaxHighlight: "prism"`), whose token classes `src/styles/global.css` colours.
+- **Astro writes an animated GIF out under a `.webp` name with the GIF bytes inside.** Serve animations as they are from `public/` with an `<img>` that has a width and a height.
+- **Files published from `docs/private/` carry metadata** (one certificate held an e-mail address in Open Badges data, a PDF its author name). Publish images re-encoded with `magick <in> -strip <out>`, rather than the original file or a PDF, and check them with `magick identify -verbose`.
 
 ---
 

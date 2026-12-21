@@ -139,4 +139,9 @@ describe('schemas', () => {
     expect(looksLikePhone('0555 123 45 67')).toBe(true);
     expect(looksLikePhone('2021-01-01 to 2026-12-21, 2021 – 2026')).toBe(false);
   });
+
+  it('ignores long numbers inside a URL but still flags a phone number beside one', () => {
+    expect(looksLikePhone('verify: https://example.com/verify/15496513241738')).toBe(false);
+    expect(looksLikePhone('see https://example.com/a, or call +90 555 123 45 67')).toBe(true);
+  });
 });

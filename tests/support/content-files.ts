@@ -31,6 +31,10 @@ export const localeOf = (file: string): string => basename(dirname(file));
 export const slugOfFile = (file: string): string => basename(file).replace(/\.[^.]+$/, '');
 
 /** A run of digits and separators with ten digits or more reads as a phone number. */
+/** Numbers inside a URL (a certificate id, a hash) are part of an address, not a phone number. */
 const phoneLike = /\+?\d[\d\s().-]{8,}\d/g;
+const url = /https?:\/\/[^\s"'<>)]+/g;
 export const looksLikePhone = (text: string): boolean =>
-  (text.match(phoneLike) ?? []).some((run) => run.replace(/\D/g, '').length >= 10);
+  (text.replace(url, ' ').match(phoneLike) ?? []).some(
+    (run) => run.replace(/\D/g, '').length >= 10,
+  );

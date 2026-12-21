@@ -3,6 +3,7 @@
 import { render } from 'astro:content';
 
 import ArticleList from './article/ArticleList.astro';
+import Certifications from './Certifications.astro';
 import ProjectSummary from './ProjectSummary.astro';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/locales';
@@ -123,6 +124,8 @@ const present = t(locale, 'period.present');
       ))}
     </ul>
   </section>
+
+  <Certifications locale={locale} />
 
   <section id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">{t(locale, 'section.contact')}</h2>

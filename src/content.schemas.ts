@@ -90,9 +90,23 @@ const article = () =>
       'updated is before published',
     );
 
+/** A certificate: its preview is optimized, its full-size image is served as is from public/. */
+const certification = <I extends z.ZodType>(image: () => I) =>
+  z.strictObject({
+    name: text,
+    issuer: text,
+    issued: z.coerce.date(),
+    hours: z.int().positive().optional(),
+    image: image(),
+    file: z
+      .string()
+      .regex(/^\/certifications\/[a-z0-9-]+\.(jpg|png)$/, 'a file in public/certifications'),
+    links: z.strictObject({ verify: httpsUrl.optional(), course: httpsUrl.optional() }).default({}),
+  });
+
 /**
  * Every collection: the file pattern under src/content/<name>/ and its schema. Schemas take the
- * collection's image helper, which only projects use.
+ * collection's image helper, which projects and certifications use.
  */
 export const contentCollections = {
   profile: { pattern: '*/*.yaml', schema: profile },
@@ -101,6 +115,7 @@ export const contentCollections = {
   skills: { pattern: '*/*.yaml', schema: skills },
   education: { pattern: '*/*.yaml', schema: education },
   articles: { pattern: '*/*.{md,mdx}', schema: article },
+  certifications: { pattern: '*/*.yaml', schema: certification },
 };
 
 export type CollectionName = keyof typeof contentCollections;

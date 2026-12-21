@@ -1,0 +1,59 @@
+---
+// Certifications on the home page: a preview that opens the full-size certificate, the issuer and
+// date, and the links that verify it. A plain link, so it works without JavaScript.
+import { Image } from 'astro:assets';
+
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { certifications } from '../lib/content';
+import { formatDay } from '../lib/dates';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const all = await certifications(locale);
+---
+
+{all.length > 0 && (
+  <section aria-labelledby="certifications-title">
+    <h2 id="certifications-title">{t(locale, 'section.certifications')}</h2>
+    <ul class="certifications">
+      {all.map(({ data }) => {
+        const meta = [
+          data.issuer,
+          formatDay(data.issued, locale),
+          data.hours === undefined ? undefined : `${String(data.hours)} ${t(locale, 'cert.hours')}`,
+        ]
+          .filter((part) => part !== undefined)
+          .join(' · ');
+        return (
+          <li>
+            <a href={data.file}>
+              <Image
+                src={data.image}
+                alt={`${t(locale, 'cert.fullSize')}: ${data.name}`}
+                width={320}
+              />
+            </a>
+            <h3>{data.name}</h3>
+            <p>{meta}</p>
+            <ul class="certification-links">
+              {data.links.verify && (
+                <li>
+                  <a href={data.links.verify}>{t(locale, 'cert.verify')}</a>
+                </li>
+              )}
+              {data.links.course && (
+                <li>
+                  <a href={data.links.course}>{t(locale, 'cert.course')}</a>
+                </li>
+              )}
+            </ul>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}

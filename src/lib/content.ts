@@ -1,10 +1,10 @@
 // Reads the content collections for one locale. Entry ids are "<locale>/<name>" (SPEC §4.1).
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content';
 
 import { untranslated } from './translations';
 import { locales, type Locale } from '../i18n/locales';
 
-type Name = 'profile' | 'experience' | 'projects' | 'skills' | 'education' | 'articles';
+type Name = CollectionKey;
 
 const inLocale = (id: string, locale: Locale): boolean => id.startsWith(`${locale}/`);
 
@@ -61,5 +61,12 @@ export async function articles(locale: Locale): Promise<CollectionEntry<'article
 export async function education(locale: Locale): Promise<CollectionEntry<'education'>[]> {
   return (await entries('education', locale)).sort((a, b) =>
     b.data.start.localeCompare(a.data.start),
+  );
+}
+
+/** Newest first. */
+export async function certifications(locale: Locale): Promise<CollectionEntry<'certifications'>[]> {
+  return (await entries('certifications', locale)).sort(
+    (a, b) => b.data.issued.getTime() - a.data.issued.getTime(),
   );
 }

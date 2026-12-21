@@ -155,4 +155,23 @@ describe.each(locales)('%s pages', (locale) => {
       expect(text(file)).toContain(field(data, 'summary'));
     }
   });
+
+  it('show every certification on the home page, opening its full-size file, with its links', () => {
+    const page = html(home());
+    const shown = text(home());
+    /** Each image link on the page: its target and the attributes of the image inside. */
+    const imageLinks = new Map(
+      [...page.matchAll(/<a href="([^"]+)"><img ([^>]*)>/g)].map((m) => [m[1], m[2] ?? '']),
+    );
+    for (const { data } of entries('certifications', locale)) {
+      expect(shown).toContain(field(data, 'name'));
+      expect(shown).toContain(field(data, 'issuer'));
+      const file = field(data, 'file');
+      expect(existsSync(join(outDir, file)), file).toBe(true);
+      expect(imageLinks.get(file), file).toMatch(/\swidth="\d+" height="\d+"/);
+      for (const href of Object.values((data['links'] ?? {}) as Record<string, string>)) {
+        expect(page).toContain(`href="${href}"`);
+      }
+    }
+  });
 });

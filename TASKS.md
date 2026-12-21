@@ -99,7 +99,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://okangal.pages.dev/tr/missing-pa
 
 ### Task 4: Content Intake from the CV
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Content
 - **Human Step:** The owner sends the current CV and answers every gap and every question about claims; the owner approves the final English and Turkish texts.
 - **Entry Points:** None (Task 5 renders it)

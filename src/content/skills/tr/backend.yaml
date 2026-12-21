@@ -1,0 +1,13 @@
+title: Backend ve mimari
+items:
+  [
+    Spring Boot,
+    REST API'ler,
+    Mikroservisler,
+    Eski sistemlerin modernizasyonu,
+    JUnit ve Mockito,
+    PostgreSQL,
+    MySQL,
+    MongoDB,
+  ]
+order: 3

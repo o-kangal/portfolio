@@ -92,6 +92,7 @@ Always run these commands from the repository root:
      before every task. Add an entry whenever a task hits a non-obvious problem. -->
 
 - **Astro builds `src/pages/tr/404.astro` as `tr/404/index.html` by default**, which Cloudflare Pages never serves as a 404 page (it looks for `404.html` in the requested folder, then upwards). `build.format: 'preserve'` in `astro.config.mjs` keeps file names, so a page that needs a clean URL is written as `<name>/index.astro`.
+- **CI also runs `pnpm audit`**, which the commands above do not list: run it before pushing. An advisory in a transitive dependency whose parent has no fixed release yet is fixed with an entry under `overrides` in `pnpm-workspace.yaml` (with its reason and when to remove it), after checking that the patched version works with that parent; never by ignoring the advisory.
 
 ---
 

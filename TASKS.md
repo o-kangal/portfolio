@@ -17,7 +17,7 @@
 
 ## Open Decisions (resolve before the task named in each item)
 
-1. **Deploy before cutover (before Task 3):** the deploy's live check (`scripts/check-live.mjs`) compares the build with `SITE_URL`, which is `https://okangal.com`, still the previous site. Proposal: set `SITE_URL` to `https://okangal.pages.dev` in `.dev-kit.json` and re-render until Task 17 switches it back; or deploy only at cutover.
+1. **Deploy before cutover (before Task 3):** ✅ Resolved 2026-12-21: deploy from Task 3 on, and point the `PAGES` list of `scripts/check-live.mjs` at `https://okangal.pages.dev` until Task 17 switches it to `https://okangal.com`. `SITE_URL` in `.dev-kit.json` stays `https://okangal.com`, so canonical URLs never name the preview host. Why: the owner reviews the design and effect tasks on a real URL from a phone, while `okangal.com` keeps serving the previous site; changing one list twice is less churn than re-rendering kit files twice.
 2. **Dark theme (before Task 7):** light "paper" theme only, or a dark theme as well?
 3. **AI training policy (before Task 12):** search and AI-search crawlers are allowed; may content also be used for training (`Content-Signal: ai-train`, GPTBot / ClaudeBot / Google-Extended rules)?
 4. **CV PDF (before Task 17):** generated from content, or hand-made? Decided after the trial in Task 15.
@@ -79,21 +79,20 @@ pnpm run typecheck && pnpm run test
 
 - **Status:** ⏳ Pending
 - **Type:** CD
-- **Human Step:** Create the Cloudflare API token and add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (`docs/deploy.md`, one-time setup steps 2–3); resolve Open Decision 1.
+- **Human Step:** Create the Cloudflare API token and add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (`docs/deploy.md`, one-time setup steps 2–3).
 - **Entry Points:** `https://okangal.pages.dev`
 - **Read-Only Context Files:** `docs/deploy.md`, `.github/workflows/deploy.yml`
 - **Target Files (Create/Modify):**
-  - `.dev-kit.json` (`SITE_URL`, per Open Decision 1; the owner edits it) and the files the kit re-renders from it
   - `public/_headers` (a first strict set), `scripts/check-live.mjs` (`PAGES` list)
 - **Step-by-Step Instructions:**
-  1. Apply Open Decision 1 so the live check targets the preview host until cutover.
-  2. Add both home pages and 404 pages to `PAGES` in `scripts/check-live.mjs`.
-  3. The first deploy creates the Direct Upload project `okangal`; `okangal.com` stays on the previous site.
+  1. Point `PAGES` in `scripts/check-live.mjs` at both home pages on `okangal.pages.dev` (Open Decision 1). The live check expects status 200, so the 404 pages are checked by hand.
+  2. The first deploy after merging creates the Direct Upload project `okangal`; `okangal.com` stays on the previous site.
 - **Verification:**
 
 ```bash
-gh run list --workflow=deploy.yml --limit 1
+gh run list --workflow=CI --branch main --limit 1
 curl -sI https://okangal.pages.dev/ | head -20
+curl -s -o /dev/null -w '%{http_code}\n' https://okangal.pages.dev/tr/missing-page
 ```
 
 ---
@@ -154,7 +153,7 @@ pnpm run test && pnpm run build
   - `src/content/articles/**`, `src/pages/articles/**`, `src/pages/tr/articles/**`, `src/pages/rss.xml.ts`, `src/pages/tr/rss.xml.ts`, `src/components/article/**`
   - `tests/articles.test.ts`
 - **Step-by-Step Instructions:**
-  1. MDX articles with optimized images, code blocks with syntax highlighting, and a link to the translation.
+  1. Markdown (`.md`) articles, MDX only when an article needs a component; optimized images, code blocks with syntax highlighting, and a link to the translation.
   2. Import the safe-oss-sandbox guide (EN and TR) as the first article with its images and GIF.
   3. RSS feed per language. The build fails when an article lacks its translation (SPEC §4.1).
 - **Verification:**
@@ -380,13 +379,13 @@ pnpm run build && pnpm run test
 
 - **Status:** ⏳ Pending
 - **Type:** Launch
-- **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; turn off and later delete the old project; switch `SITE_URL` back (Open Decision 1); add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
+- **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; turn off and later delete the old project; add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
 - **Entry Points:** `https://okangal.com`
 - **Read-Only Context Files:** `docs/deploy.md`, `SPEC.md` §1, §5
 - **Target Files (Create/Modify):**
   - `scripts/check-live.mjs` (`PAGES`), `README.md` (what works today), `TASKS.md` (results with dates)
 - **Step-by-Step Instructions:**
-  1. Deploy to production and confirm the live check passes on `okangal.com`.
+  1. Switch the `PAGES` URLs in `scripts/check-live.mjs` from `okangal.pages.dev` to `okangal.com` (Open Decision 1), deploy, and confirm the live check passes on `okangal.com`.
   2. isitagentready.com: every scored check passes. Lighthouse on mobile and desktop, Rich Results Test, LinkedIn Post Inspector; record the results here with dates.
   3. Confirm AnkyLock's footer link to okangal.com still lands well.
 - **Verification:**

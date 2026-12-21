@@ -69,6 +69,7 @@ Every commit also records your email address, which is visible on a public repos
 
 ## Applied
 
-| Setting                                                                                                                     | Date       |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Every row of "Every repository" and "Public repositories" (`bash scripts/apply-github-settings.sh`, read back the same day) | 2026-12-21 |
+| Setting                                                                                                                                                                                                              | Date       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Every row of "Every repository" and "Public repositories" (`bash scripts/apply-github-settings.sh`, read back the same day)                                                                                          | 2026-12-21 |
+| `CLOUDFLARE_API_TOKEN` (repository secret; token "okangal-pages-deploy (GitHub Actions)", Account → Cloudflare Pages → Edit on this account only, expires 2027-12-21: renew before then) and `CLOUDFLARE_ACCOUNT_ID` | 2026-12-21 |

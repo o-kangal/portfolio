@@ -42,4 +42,9 @@ describe('build', () => {
       expect(page(locale, '404.html')).toContain(`<html lang="${locale}"`);
     });
   }
+
+  it('ships the headers file with a Content Security Policy for every path', () => {
+    const headers = readFileSync(join(outDir, '_headers'), 'utf8');
+    expect(headers).toMatch(/^\/\*\n\s+Content-Security-Policy: default-src 'self'/m);
+  });
 });

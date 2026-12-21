@@ -1,0 +1,12 @@
+# Sample entry for tests only; Task 4 replaces it with real content.
+name: Sample Person
+role: Sample role
+pitch: Sample pitch, not real content.
+location: Sample City
+email: sample@example.com
+links:
+  github: https://github.com/example
+  linkedin: https://www.linkedin.com/in/example
+languages:
+  - name: Sample language
+    level: Sample level

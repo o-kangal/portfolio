@@ -1,18 +1,19 @@
 ---
-// Placeholder until the pages are built (TASKS.md Task 5); its text moves to src/i18n in Task 2.
+// Placeholder until the pages are built (TASKS.md Task 5).
+import { t } from '../../i18n/ui';
 ---
 
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sayfa bulunamadı · okangal.com</title>
+    <title>{t('tr', 'notFound.title')} · okangal.com</title>
   </head>
   <body>
     <main>
-      <h1>Sayfa bulunamadı</h1>
+      <h1>{t('tr', 'notFound.title')}</h1>
       <p>
-        <a href="/tr/">okangal.com</a>
+        <a href="/tr/">{t('tr', 'notFound.home')}</a>
       </p>
     </main>
   </body>

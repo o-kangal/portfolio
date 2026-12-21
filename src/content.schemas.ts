@@ -5,12 +5,15 @@ import { z } from 'astro/zod';
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
-/** A month as written on a CV: YYYY-MM. */
-const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'expected YYYY-MM');
+/** A date as written on a CV: YYYY-MM, or YYYY when only the year is known. */
+const yearMonth = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'expected YYYY-MM or YYYY');
 
-/** An end month, when there is one, is not before the start. */
-const ordered = (value: { start: string; end?: string | undefined }): boolean =>
-  value.end === undefined || value.end >= value.start;
+/** An end, when there is one, is not before the start, compared at their common precision. */
+const ordered = (value: { start: string; end?: string | undefined }): boolean => {
+  if (value.end === undefined) return true;
+  const length = Math.min(value.start.length, value.end.length);
+  return value.end.slice(0, length) >= value.start.slice(0, length);
+};
 
 /** Public contact data only: the phone number never enters content (SPEC §4.5). */
 const profile = () =>
@@ -18,6 +21,8 @@ const profile = () =>
     name: text,
     role: text,
     pitch: text,
+    /** What kind of work Onur is open to, when looking. */
+    availability: text.optional(),
     location: text,
     email: z.email(),
     links: z.strictObject({ github: httpsUrl, linkedin: httpsUrl }),

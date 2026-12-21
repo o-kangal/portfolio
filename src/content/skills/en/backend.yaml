@@ -1,0 +1,13 @@
+title: Backend and architecture
+items:
+  [
+    Spring Boot,
+    REST APIs,
+    Microservices,
+    Legacy modernization,
+    JUnit and Mockito,
+    PostgreSQL,
+    MySQL,
+    MongoDB,
+  ]
+order: 3

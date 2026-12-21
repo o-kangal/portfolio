@@ -111,6 +111,14 @@ describe('schemas', () => {
     expect(experience.safeParse({ ...entry, start: '2022-13' }).success).toBe(false);
   });
 
+  it('takes a year alone when the month is not known, and compares at that precision', () => {
+    const education = contentCollections.education.schema();
+    const entry = { institution: 'A', degree: 'B', start: '2014', end: '2021' };
+    expect(education.safeParse(entry).success).toBe(true);
+    expect(education.safeParse({ ...entry, end: '2014-06' }).success).toBe(true);
+    expect(education.safeParse({ ...entry, end: '2013' }).success).toBe(false);
+  });
+
   it('rejects an article updated before it was published', () => {
     const article = contentCollections.articles.schema();
     const entry = { title: 'A', description: 'B', published: '2026-02-01', updated: '2026-01-01' };

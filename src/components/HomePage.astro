@@ -1,0 +1,129 @@
+---
+// The home page of one locale (SPEC §3.1): who, what was built, where, how to get in touch.
+import { render } from 'astro:content';
+
+import ProjectSummary from './ProjectSummary.astro';
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { education, experience, profile, projects, skills } from '../lib/content';
+import { formatPeriod } from '../lib/dates';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const person = (await profile(locale)).data;
+const allProjects = await projects(locale);
+const featured = allProjects.filter((p) => p.data.featured);
+const more = allProjects.filter((p) => !p.data.featured);
+const jobs = await Promise.all(
+  (await experience(locale)).map(async (job) => ({ job, Body: (await render(job)).Content })),
+);
+const groups = await skills(locale);
+const schools = await education(locale);
+const present = t(locale, 'period.present');
+---
+
+<Base locale={locale} title={`${person.name} · ${person.role}`} description={person.pitch} path="/">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">{person.name}</h1>
+    <p class="role">{person.role}</p>
+    <p class="pitch">{person.pitch}</p>
+    {person.availability && <p class="availability">{person.availability}</p>}
+    <ul class="actions">
+      <li>
+        <a href="/Onur_Kangal_CV.pdf" download>
+          {t(locale, 'hero.cv')}
+        </a>
+      </li>
+      <li>
+        <a href="#contact">{t(locale, 'hero.contact')}</a>
+      </li>
+    </ul>
+  </section>
+
+  {featured.length > 0 && (
+    <section aria-labelledby="featured-title">
+      <h2 id="featured-title">{t(locale, 'section.featured')}</h2>
+      {featured.map((project) => (
+        <ProjectSummary locale={locale} project={project} heading="h3" />
+      ))}
+    </section>
+  )}
+
+  <section aria-labelledby="projects-title">
+    <h2 id="projects-title">
+      {t(locale, featured.length > 0 ? 'section.moreProjects' : 'section.projects')}
+    </h2>
+    {more.map((project) => (
+      <ProjectSummary locale={locale} project={project} heading="h3" />
+    ))}
+  </section>
+
+  <section aria-labelledby="experience-title">
+    <h2 id="experience-title">{t(locale, 'section.experience')}</h2>
+    {jobs.map(({ job, Body }) => (
+      <article class="job">
+        <h3>
+          {job.data.role}, {job.data.organization}
+        </h3>
+        <p class="job-meta">
+          {formatPeriod(job.data.start, job.data.end, locale, present)}
+          {job.data.location && <> · {job.data.location}</>}
+        </p>
+        <Body />
+      </article>
+    ))}
+  </section>
+
+  <section aria-labelledby="skills-title">
+    <h2 id="skills-title">{t(locale, 'section.skills')}</h2>
+    {groups.map((group) => (
+      <section>
+        <h3>{group.data.title}</h3>
+        <ul>
+          {group.data.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+
+  <section aria-labelledby="education-title">
+    <h2 id="education-title">{t(locale, 'section.education')}</h2>
+    {schools.map((school) => (
+      <p>
+        <strong>{school.data.institution}</strong>, {school.data.degree},{' '}
+        {formatPeriod(school.data.start, school.data.end, locale, present)}
+      </p>
+    ))}
+    <h3>{t(locale, 'section.languages')}</h3>
+    <ul>
+      {person.languages.map((language) => (
+        <li>
+          {language.name}: {language.level}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">{t(locale, 'section.contact')}</h2>
+    <p>{t(locale, 'contact.intro')}</p>
+    <ul>
+      <li>
+        {t(locale, 'contact.email')}: <a href={`mailto:${person.email}`}>{person.email}</a>
+      </li>
+      <li>
+        <a href={person.links.linkedin}>LinkedIn</a>
+      </li>
+      <li>
+        <a href={person.links.github}>GitHub</a>
+      </li>
+    </ul>
+    <p>{person.location}</p>
+  </section>
+</Base>

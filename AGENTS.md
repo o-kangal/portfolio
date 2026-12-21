@@ -93,6 +93,10 @@ Always run these commands from the repository root:
 
 - **Astro builds `src/pages/tr/404.astro` as `tr/404/index.html` by default**, which Cloudflare Pages never serves as a 404 page (it looks for `404.html` in the requested folder, then upwards). `build.format: 'preserve'` in `astro.config.mjs` keeps file names, so a page that needs a clean URL is written as `<name>/index.astro`.
 - **CI also runs `pnpm audit`**, which the commands above do not list: run it before pushing. An advisory in a transitive dependency whose parent has no fixed release yet is fixed with an entry under `overrides` in `pnpm-workspace.yaml` (with its reason and when to remove it), after checking that the patched version works with that parent; never by ignoring the advisory.
+- **Astro inlines small scripts and stylesheets**, which the Content Security Policy blocks. `astro.config.mjs` keeps them as files (`build.inlineStylesheets: "never"`, `vite.build.assetsInlineLimit: 0`), and `tests/pages.test.ts` fails on any inline script or style.
+- **Astro drops whitespace between elements on separate lines**, so links or words written on their own lines can end up glued. Put inline pieces in one expression or in list items; `tests/pages.test.ts` checks for glued links and a missing space after a colon.
+- **YAML flow lists split at every comma**, also inside parentheses: `[Linux (RHEL, CentOS)]` is two items. Write such items as a block list; `tests/content.test.ts` checks that parentheses stay balanced.
+- **The tests build the site once**, in `tests/support/global-setup.ts`, into `node_modules/.cache/`: Astro moves files into its output by renaming, which fails across file systems such as `/tmp`, and parallel builds share `.astro/`. Test files read it with `builtSite()`.
 
 ---
 

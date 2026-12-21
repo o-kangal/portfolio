@@ -1,4 +1,9 @@
 title: Infrastructure
 items:
-  [Linux (RHEL, CentOS, Fedora), Docker, GitHub Actions, Cloudflare Pages and Workers, Nginx, Git]
+  - Linux (RHEL, CentOS, Fedora)
+  - Docker
+  - GitHub Actions
+  - Cloudflare Pages and Workers
+  - Nginx
+  - Git
 order: 5

@@ -12,7 +12,10 @@ export default defineConfig({
   // Each page is built as its file is named, so src/pages/tr/404.astro becomes tr/404.html, the
   // file Cloudflare Pages serves for unknown paths under /tr/. Pages that need a clean URL are
   // written as <name>/index.astro.
-  build: { format: 'preserve' },
+  // Styles and scripts always ship as files: the Content Security Policy allows no inline ones
+  // (AGENTS.md invariant 7). Vite inlines processed scripts below assetsInlineLimit.
+  build: { format: 'preserve', inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [mdx()],
   i18n: {
     locales: [...locales],

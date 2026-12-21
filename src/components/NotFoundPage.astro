@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n/locales';
+import { localizePath } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Base
+  locale={locale}
+  title={`${t(locale, 'notFound.title')} · okangal.com`}
+  path="/"
+  translated={false}
+>
+  <h1>{t(locale, 'notFound.title')}</h1>
+  <p>
+    <a href={localizePath('/', locale)}>{t(locale, 'notFound.home')}</a>
+  </p>
+</Base>

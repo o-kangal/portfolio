@@ -120,7 +120,7 @@ pnpm run test && pnpm run build
 
 ### Task 5: Page Structure (HTML First)
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Frontend
 - **Human Step:** None
 - **Entry Points:** `/`, `/tr/`, `/projects/`, `/projects/<slug>/`, `/tr/projects/`, `/tr/projects/<slug>/`

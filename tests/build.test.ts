@@ -1,32 +1,30 @@
 /// <reference types="node" />
-// Builds the site once into a temporary directory and checks the pages every locale must have.
-import { build } from 'astro';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// Builds the site once and checks the files every locale and the host must have.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { builtSite } from './support/site';
 import config from '../astro.config.mjs';
+import { defaultLocale, locales } from '../src/i18n/locales';
+import { localizePath } from '../src/i18n/routes';
 
-const locales: readonly string[] = config.i18n?.locales ?? [];
-const defaultLocale = config.i18n?.defaultLocale;
-const outDir = mkdtempSync(join(tmpdir(), 'okangal-build-'));
+let outDir = '';
 
-/** The directory a locale's pages are built into: the root for the default locale. */
-const localeDir = (locale: string): string =>
-  locale === defaultLocale ? outDir : join(outDir, locale);
+/** A file of a locale's pages, such as its home page or its 404 page. */
+const page = (locale: (typeof locales)[number], file: string): string =>
+  readFileSync(join(outDir, localizePath(`/${file}`, locale)), 'utf8');
 
-const page = (locale: string, file: string): string =>
-  readFileSync(join(localeDir(locale), file), 'utf8');
-
-beforeAll(async () => {
-  await build({ root: new URL('..', import.meta.url).pathname, outDir, logLevel: 'error' });
+beforeAll(() => {
+  outDir = builtSite();
 });
 
 describe('build', () => {
   it('has English as the unprefixed default locale and Turkish beside it', () => {
     expect(defaultLocale).toBe('en');
     expect(locales).toEqual(['en', 'tr']);
+    expect(config.i18n?.locales).toEqual([...locales]);
+    expect(config.i18n?.defaultLocale).toBe(defaultLocale);
   });
 
   for (const locale of locales) {
@@ -46,5 +44,11 @@ describe('build', () => {
   it('ships the headers file with a Content Security Policy for every path', () => {
     const headers = readFileSync(join(outDir, '_headers'), 'utf8');
     expect(headers).toMatch(/^\/\*\n\s+Content-Security-Policy: default-src 'self'/m);
+  });
+
+  it('ships the CV at the address the previous site used', () => {
+    expect(readFileSync(join(outDir, 'Onur_Kangal_CV.pdf')).subarray(0, 5).toString()).toBe(
+      '%PDF-',
+    );
   });
 });

@@ -1,0 +1,25 @@
+---
+// A dismissible offer to read this page in another language (SPEC §4.2). Hidden until the script
+// in Base.astro sees that the browser prefers that language and it was not dismissed before.
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  href: string;
+}
+
+const { locale, href } = Astro.props;
+---
+
+<aside class="language-suggestion" lang={locale} data-language-suggestion={locale} hidden>
+  <p>
+    {t(locale, 'suggest.text')}
+    <a href={href} hreflang={locale}>
+      {t(locale, 'suggest.link')}
+    </a>
+  </p>
+  <button type="button" data-dismiss>
+    {t(locale, 'suggest.dismiss')}
+  </button>
+</aside>

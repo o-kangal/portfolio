@@ -1,20 +1,5 @@
 ---
-// Placeholder until the pages are built (TASKS.md Task 5).
-import { t } from '../i18n/ui';
+import NotFoundPage from '../components/NotFoundPage.astro';
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t('en', 'notFound.title')} · okangal.com</title>
-  </head>
-  <body>
-    <main>
-      <h1>{t('en', 'notFound.title')}</h1>
-      <p>
-        <a href="/">{t('en', 'notFound.home')}</a>
-      </p>
-    </main>
-  </body>
-</html>
+<NotFoundPage locale="en" />

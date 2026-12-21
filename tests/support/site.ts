@@ -24,7 +24,7 @@ export const fileOfUrlPath = (path: string): string =>
 /** The visible text of a page: tags removed, common entities decoded, whitespace collapsed. */
 export function textOf(html: string): string {
   return html
-    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#39;|&#x27;/g, "'")
     .replace(/&quot;/g, '"')

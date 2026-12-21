@@ -50,8 +50,8 @@ describe('every page', () => {
   it('has no inline script or style, which the Content Security Policy would block', () => {
     for (const file of pages) {
       const page = html(file);
-      expect(page.match(/<script(?![^>]*\ssrc=)[^>]*>/g), file).toBeNull();
-      expect(page.match(/<style[\s>]|\sstyle="/g), file).toBeNull();
+      expect(page.match(/<script\b(?![^>]*\ssrc=)[^>]*>/gi), file).toBeNull();
+      expect(page.match(/<style\b|\sstyle\s*=/gi), file).toBeNull();
     }
   });
 

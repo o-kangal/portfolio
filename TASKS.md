@@ -77,7 +77,7 @@ pnpm run typecheck && pnpm run test
 
 ### Task 3: Deploy Pipeline & Preview on okangal.pages.dev
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** CD
 - **Human Step:** Create the Cloudflare API token and add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (`docs/deploy.md`, one-time setup steps 2–3).
 - **Entry Points:** `https://okangal.pages.dev`

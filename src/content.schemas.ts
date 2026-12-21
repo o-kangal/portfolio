@@ -1,0 +1,97 @@
+// Schemas of the content collections, kept apart from src/content.config.ts so tests can validate
+// the content files without Astro's runtime. Every entry exists once per locale, as
+// src/content/<collection>/<locale>/<name>.<ext> (SPEC §4.1, §4.3).
+import { z } from 'astro/zod';
+
+const text = z.string().trim().min(1);
+const httpsUrl = z.url({ protocol: /^https$/ });
+/** A month as written on a CV: YYYY-MM. */
+const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'expected YYYY-MM');
+
+/** An end month, when there is one, is not before the start. */
+const ordered = (value: { start: string; end?: string | undefined }): boolean =>
+  value.end === undefined || value.end >= value.start;
+
+/** Public contact data only: the phone number never enters content (SPEC §4.5). */
+const profile = () =>
+  z.strictObject({
+    name: text,
+    role: text,
+    pitch: text,
+    location: text,
+    email: z.email(),
+    links: z.strictObject({ github: httpsUrl, linkedin: httpsUrl }),
+    languages: z.array(z.strictObject({ name: text, level: text })).min(1),
+  });
+
+const experience = () =>
+  z
+    .strictObject({
+      role: text,
+      organization: text,
+      location: text.optional(),
+      start: yearMonth,
+      end: yearMonth.optional(),
+    })
+    .refine(ordered, 'end is before start');
+
+const project = <I extends z.ZodType>(image: () => I) =>
+  z.strictObject({
+    title: text,
+    summary: text,
+    status: z.enum(['live', 'in-progress', 'archived']),
+    featured: z.boolean().default(false),
+    year: z.int().min(2000).max(2100),
+    stack: z.array(text).min(1),
+    links: z
+      .strictObject({
+        site: httpsUrl.optional(),
+        repo: httpsUrl.optional(),
+        release: httpsUrl.optional(),
+      })
+      .default({}),
+    image: image().optional(),
+    order: z.int(),
+  });
+
+const skills = () => z.strictObject({ title: text, items: z.array(text).min(1), order: z.int() });
+
+const education = () =>
+  z
+    .strictObject({
+      institution: text,
+      degree: text,
+      field: text.optional(),
+      start: yearMonth,
+      end: yearMonth.optional(),
+    })
+    .refine(ordered, 'end is before start');
+
+const article = () =>
+  z
+    .strictObject({
+      title: text,
+      description: text,
+      published: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      tags: z.array(text).default([]),
+    })
+    .refine(
+      (a) => a.updated === undefined || a.updated >= a.published,
+      'updated is before published',
+    );
+
+/**
+ * Every collection: the file pattern under src/content/<name>/ and its schema. Schemas take the
+ * collection's image helper, which only projects use.
+ */
+export const contentCollections = {
+  profile: { pattern: '*/*.yaml', schema: profile },
+  experience: { pattern: '*/*.md', schema: experience },
+  projects: { pattern: '*/*.md', schema: project },
+  skills: { pattern: '*/*.yaml', schema: skills },
+  education: { pattern: '*/*.yaml', schema: education },
+  articles: { pattern: '*/*.{md,mdx}', schema: article },
+};
+
+export type CollectionName = keyof typeof contentCollections;

@@ -2,6 +2,8 @@
 import mdx from '@astrojs/mdx';
 import { defineConfig } from 'astro/config';
 
+import { defaultLocale, locales } from './src/i18n/locales.ts';
+
 // Static site: English at the root, Turkish under /tr/ (SPEC §4.1). Language is never chosen by
 // redirect (SPEC §4.2), so the default locale is unprefixed and nothing redirects to it.
 export default defineConfig({
@@ -13,8 +15,8 @@ export default defineConfig({
   build: { format: 'preserve' },
   integrations: [mdx()],
   i18n: {
-    locales: ['en', 'tr'],
-    defaultLocale: 'en',
+    locales: [...locales],
+    defaultLocale,
     routing: {
       prefixDefaultLocale: false,
       redirectToDefaultLocale: false,

@@ -54,7 +54,7 @@ test -f dist/index.html && test -f dist/tr/index.html && test -f dist/404.html
 
 ### Task 2: Typed Bilingual Content Model & i18n
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-21)
 - **Type:** Schema
 - **Human Step:** None
 - **Entry Points:** None (Task 5 renders it)

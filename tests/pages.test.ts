@@ -15,7 +15,9 @@ import {
   urlPathOf,
 } from './support/site';
 import { defaultLocale, locales, type Locale } from '../src/i18n/locales';
+import { stages } from '../src/effects/compile/progress';
 import { counterpartPath, localeOfPath, localizePath } from '../src/i18n/routes';
+import { ui } from '../src/i18n/ui';
 
 let outDir = '';
 let pages: string[] = [];
@@ -153,6 +155,20 @@ describe.each(locales)('%s pages', (locale) => {
       const heading = /<h1>([\s\S]*?)<\/h1>/.exec(html(file))?.[1] ?? '';
       expect(collapse(textOf(heading))).toBe(field(data, 'title'));
       expect(text(file)).toContain(field(data, 'summary'));
+    }
+  });
+
+  it('carry the compile effect on the home page only, hidden until its script starts it', () => {
+    const page = html(home());
+    expect(page).toMatch(/<canvas class="compile-canvas" aria-hidden="true" hidden>/);
+    expect(page).toMatch(/<div class="compile-hud"[^>]* hidden>/);
+    const pause = /<button[^>]*data-compile-pause[^>]*>/.exec(page)?.[0] ?? '';
+    expect(pause).toContain('aria-pressed="false"');
+    expect(pause).toContain(`data-pause="${ui[locale]['effect.pause']}"`);
+    expect(pause).toContain(`data-play="${ui[locale]['effect.play']}"`);
+    for (const stage of stages) expect(page).toContain(`data-stage="${stage}"`);
+    for (const file of pages.filter((f) => f !== home() && localeOfPath(urlPathOf(f)) === locale)) {
+      expect(html(file), file).not.toContain('data-compile');
     }
   });
 

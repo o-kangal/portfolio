@@ -21,6 +21,7 @@
 2. **Dark theme (before Task 7):** ✅ Resolved 2026-12-21: light "paper" theme only, in soft warm tones and never pure white, so long pages don't tire the eyes. Components use only the semantic colour tokens in `src/styles/tokens.css`, so a dark theme can be added later as one block that redefines them. Why: the identity is built on paper, and one theme keeps the effects (Task 8) and the contrast checks (AGENTS.md invariant 6) to one palette.
 3. **AI training policy (before Task 12):** search and AI-search crawlers are allowed; may content also be used for training (`Content-Signal: ai-train`, GPTBot / ClaudeBot / Google-Extended rules)?
 4. **CV PDF (before Task 17):** generated from content, or hand-made? Decided after the trial in Task 15.
+5. **Where the compile effect shows (Task 8):** ✅ Resolved 2026-12-21: behind the whole home page, while every section sits on an opaque paper card; the effect shows in the margins, between sections and around the introduction. Why: the draft's full-page effect made text hard to read at the pixel stage, and SPEC §4.8 (AGENTS.md invariant 6) keeps text on opaque surfaces. The owner may revisit it after seeing it live.
 
 ---
 

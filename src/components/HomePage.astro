@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 
 import ArticleList from './article/ArticleList.astro';
 import Certifications from './Certifications.astro';
+import CompileEffect from './hero/CompileEffect.astro';
 import ProjectSummary from './ProjectSummary.astro';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/locales';
@@ -32,6 +33,7 @@ const present = t(locale, 'period.present');
 ---
 
 <Base locale={locale} title={`${person.name} · ${person.role}`} description={person.pitch} path="/">
+  <CompileEffect locale={locale} />
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title">{person.name}</h1>
     <p class="role">{person.role}</p>

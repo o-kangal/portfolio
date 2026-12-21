@@ -1,0 +1,117 @@
+// Starts the compile effect on the home page, after the text is on screen. Nothing on the page
+// depends on it: without WebGL or with reduced motion it stays a calm static background.
+import { CompileEngine, type Palette } from './engine';
+import { modeFor, rampColours, scrollProgress, stageOf, stages, targetProgress } from './progress';
+
+const pausedKey = 'compile-effect-paused';
+
+function palette(): Palette {
+  const style = getComputedStyle(document.documentElement);
+  const token = (name: string): string => style.getPropertyValue(name).trim();
+  return {
+    paper: token('--surface-page'),
+    ink: token('--text-strong'),
+    accent: token('--accent-text'),
+    ramp: rampColours.map((name) => token(`--ramp-${name}`)),
+  };
+}
+
+/** The page's own built HTML, line by line: what the "source" stage shows. */
+const sourceLines = (): string[] =>
+  document.documentElement.outerHTML
+    .split('\n')
+    .map((line) => line.replace(/\t/g, '  ').trimEnd())
+    .filter((line) => line.trim() !== '');
+
+export function startCompileEffect(root: HTMLElement): void {
+  const canvas = root.querySelector('canvas');
+  const hud = root.querySelector<HTMLElement>('[data-compile-hud]');
+  const pause = root.querySelector<HTMLButtonElement>('[data-compile-pause]');
+  if (!canvas || !hud || !pause) return;
+  const html = document.documentElement;
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gl = reducedMotion ? null : canvas.getContext('webgl', { antialias: false, alpha: false });
+  if (modeFor({ reducedMotion, webgl: gl !== null }) === 'static' || !gl) {
+    html.classList.add('compile-static');
+    return;
+  }
+
+  let engine: CompileEngine;
+  try {
+    engine = new CompileEngine(canvas, gl, palette(), sourceLines());
+  } catch {
+    html.classList.add('compile-static');
+    return;
+  }
+
+  const steps = [...hud.querySelectorAll<HTMLElement>('[data-stage]')];
+  let shown = '';
+  // The intro runs on wall-clock time, so a slow device doesn't stretch it.
+  const started = performance.now();
+  engine.aim = () => {
+    const progress = targetProgress(
+      (performance.now() - started) / 1000,
+      scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight),
+    );
+    const stage = stageOf(progress);
+    if (stage !== shown) {
+      shown = stage;
+      for (const step of steps) {
+        if (step.dataset['stage'] === stage) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      }
+    }
+    return progress;
+  };
+
+  let paused = localStorage.getItem(pausedKey) === '1';
+  const run = (): void => {
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.textContent = (paused ? pause.dataset['play'] : pause.dataset['pause']) ?? '';
+    if (paused || document.hidden) {
+      engine.stop();
+      engine.drawStill();
+    } else {
+      engine.start();
+    }
+  };
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    localStorage.setItem(pausedKey, paused ? '1' : '0');
+    run();
+  });
+  document.addEventListener('visibilitychange', run);
+
+  if (matchMedia('(pointer: fine)').matches) {
+    addEventListener(
+      'pointermove',
+      (event) => engine.pointAt(event.clientX, event.clientY, event.pointerType === 'mouse'),
+      { passive: true },
+    );
+    document.addEventListener('pointerleave', () => engine.pointAt(-1e4, -1e4, false));
+  }
+  // A paused effect still follows the scroll, one still frame at a time.
+  addEventListener(
+    'scroll',
+    () => {
+      if (!engine.running) engine.drawStill();
+    },
+    { passive: true },
+  );
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      engine.resize();
+      if (!engine.running) engine.drawStill();
+    }, 160);
+  });
+
+  if (steps.length !== stages.length) throw new Error('the HUD must list every stage');
+  canvas.hidden = false;
+  hud.hidden = false;
+  html.classList.add('compile-live');
+  run();
+}

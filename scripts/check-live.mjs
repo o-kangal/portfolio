@@ -71,9 +71,12 @@ const HEADERS_FILE = 'dist/_headers';
 const EXPECTED_HEADERS = existsSync(HEADERS_FILE) ? headersForEveryPath(readFileSync(HEADERS_FILE, 'utf8')) : [];
 
 /** Live URL and the built file it must equal. Add every page the site has. */
+// Until okangal.com moves to this project (TASKS.md Task 17), the new site lives at
+// okangal.pages.dev (TASKS.md Open Decision 1).
 /** @type {readonly (readonly [string, string])[]} */
 const PAGES = [
-  ['https://okangal.com/', 'dist/index.html'],
+  ['https://okangal.pages.dev/', 'dist/index.html'],
+  ['https://okangal.pages.dev/tr/', 'dist/tr/index.html'],
 ]
 
 const BROWSER = {

@@ -1,0 +1,72 @@
+/*
+ * Design tokens. Components use only the semantic names (--surface-*, --text-*, --accent-*,
+ * --line-*), never the raw palette, so a dark theme is one more block that redefines them
+ * (TASKS.md Open Decision 2). The site ships the light "paper" theme only: soft, warm and never
+ * pure white. tests/tokens.test.ts checks every text pair below against WCAG 2.2 AA.
+ */
+:root {
+  color-scheme: light;
+
+  /* Raw palette: warm paper and ink, and the code → pixels → vivid ramp of the effects. */
+  --paper-100: #faf7f0;
+  --paper-200: #f3efe5;
+  --paper-300: #e7e1d3;
+  --paper-400: #d6cebd;
+  --ink-900: #1f1e1b;
+  --ink-700: #46443e;
+  --ink-500: #6b6860;
+  --vermilion-500: #e8461f;
+  --vermilion-700: #b2350f;
+  --ramp-cobalt: #1a35e8;
+  --ramp-teal: #00a693;
+  --ramp-lime: #b8e62e;
+  --ramp-saffron: #ffc21a;
+  --ramp-tangerine: #ff7a1f;
+  --ramp-vermilion: #ff3d24;
+
+  /* Semantic roles: what components use. */
+  --surface-page: var(--paper-200);
+  --surface-raised: var(--paper-100);
+  --surface-sunken: var(--paper-300);
+  --surface-code: #ece6d8;
+  --text-strong: var(--ink-900);
+  --text-body: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --text-on-accent: #fffaf2;
+  --accent-fill: var(--vermilion-500);
+  --accent-text: var(--vermilion-700);
+  --line-strong: var(--ink-900);
+  --line-soft: var(--paper-400);
+  --focus-ring: var(--ramp-cobalt);
+
+  /* Code highlighting, readable on --surface-code. */
+  --code-comment: #6a6458;
+  --code-keyword: #a1301a;
+  --code-function: #3a3fb0;
+  --code-string: #1d6a45;
+  --code-number: #8a4d00;
+
+  /* Type. */
+  --font-text: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-pixel: 'Pixelify Sans Variable', var(--font-mono);
+  --step--1: clamp(0.84rem, 0.8rem + 0.15vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
+  --step-3: clamp(2rem, 1.6rem + 1.8vw, 3.2rem);
+  --step-4: clamp(2.8rem, 2rem + 4vw, 6rem);
+
+  /* Space, lines, shape. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --line-width: 2px;
+  --radius: 3px;
+  --measure: 68ch;
+  --page-width: 72rem;
+}

@@ -18,7 +18,7 @@
 ## Open Decisions (resolve before the task named in each item)
 
 1. **Deploy before cutover (before Task 3):** ✅ Resolved 2026-12-21: deploy from Task 3 on, and point the `PAGES` list of `scripts/check-live.mjs` at `https://okangal.pages.dev` until Task 17 switches it to `https://okangal.com`. `SITE_URL` in `.dev-kit.json` stays `https://okangal.com`, so canonical URLs never name the preview host. Why: the owner reviews the design and effect tasks on a real URL from a phone, while `okangal.com` keeps serving the previous site; changing one list twice is less churn than re-rendering kit files twice.
-2. **Dark theme (before Task 7):** light "paper" theme only, or a dark theme as well?
+2. **Dark theme (before Task 7):** ✅ Resolved 2026-12-21: light "paper" theme only, in soft warm tones and never pure white, so long pages don't tire the eyes. Components use only the semantic colour tokens in `src/styles/tokens.css`, so a dark theme can be added later as one block that redefines them. Why: the identity is built on paper, and one theme keeps the effects (Task 8) and the contrast checks (AGENTS.md invariant 6) to one palette.
 3. **AI training policy (before Task 12):** search and AI-search crawlers are allowed; may content also be used for training (`Content-Signal: ai-train`, GPTBot / ClaudeBot / Google-Extended rules)?
 4. **CV PDF (before Task 17):** generated from content, or hand-made? Decided after the trial in Task 15.
 

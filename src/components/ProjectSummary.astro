@@ -1,0 +1,32 @@
+---
+// A project in a list: title linking to its page, summary, status and stack, links.
+import type { CollectionEntry } from 'astro:content';
+
+import ProjectLinks from './ProjectLinks.astro';
+import type { Locale } from '../i18n/locales';
+import { localizePath } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { slugOf } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  project: CollectionEntry<'projects'>;
+  /** The heading level that fits where the summary sits. */
+  heading: 'h2' | 'h3';
+}
+
+const { locale, project, heading: Heading } = Astro.props;
+const { title, summary, status, year, stack, links } = project.data;
+const href = localizePath(`/projects/${slugOf(project)}/`, locale);
+// One string, so formatting the template can't drop the spaces between its parts.
+const meta = `${t(locale, `project.status.${status}`)} · ${String(year)} · ${t(locale, 'project.stack')}: ${stack.join(', ')}`;
+---
+
+<article class="project-summary">
+  <Heading>
+    <a href={href}>{title}</a>
+  </Heading>
+  <p>{summary}</p>
+  <p class="project-meta">{meta}</p>
+  <ProjectLinks locale={locale} links={links} />
+</article>

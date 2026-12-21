@@ -1,0 +1,21 @@
+/* Neutral, readable defaults until the design system arrives (TASKS.md Task 7). */
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.site-header ul,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}

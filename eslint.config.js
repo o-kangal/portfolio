@@ -43,13 +43,11 @@ export default tseslint.config(
   },
   ...astro.configs.recommended,
   {
-    // astro-eslint-parser has no project service; it reads the nearest tsconfig instead.
-    files: ['**/*.astro'],
-    languageOptions: { parserOptions: { projectService: false, project: true } },
-  },
-  {
+    // astro-eslint-parser can't give type-aware rules the types of templates or `Astro.props`, so
+    // they report every expression as an error type. `astro check` (strictest TypeScript, run by
+    // `pnpm run typecheck`) type-checks .astro files instead; the rules without types still apply.
     // Scripts inside .astro files are linted as virtual files that no tsconfig project contains.
-    files: ['**/*.astro/*.ts', '**/*.astro/*.js'],
+    files: ['**/*.astro', '**/*.astro/*.ts', '**/*.astro/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {

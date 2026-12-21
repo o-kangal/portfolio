@@ -1,0 +1,22 @@
+---
+import ProjectSummary from './ProjectSummary.astro';
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { profile, projects } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const person = (await profile(locale)).data;
+const all = await projects(locale);
+---
+
+<Base locale={locale} title={`${t(locale, 'section.projects')} · ${person.name}`} path="/projects/">
+  <h1>{t(locale, 'section.projects')}</h1>
+  {all.map((project) => (
+    <ProjectSummary locale={locale} project={project} heading="h2" />
+  ))}
+</Base>

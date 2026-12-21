@@ -2,37 +2,21 @@
 // Validates every content file against its collection's schema without Astro's runtime, and the
 // rules the schemas alone can't hold: one entry per locale (SPEC §4.1), no phone number (SPEC §4.5).
 import { z } from 'astro/zod';
-import { globSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { basename, dirname, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
 
-import { contentCollections, type CollectionName } from '../src/content.schemas';
+import {
+  collectionNames as names,
+  contentDir,
+  dataOf,
+  filesOf,
+  looksLikePhone,
+} from './support/content-files';
+import { contentCollections } from '../src/content.schemas';
 import { isLocale, locales } from '../src/i18n/locales';
 
-const contentDir = new URL('../src/content/', import.meta.url).pathname;
 const stubImage = () => z.string();
-
-/** The data of a content file: a YAML file whole, a Markdown file's front matter. */
-function dataOf(file: string): unknown {
-  const source = readFileSync(file, 'utf8');
-  if (file.endsWith('.yaml')) return parse(source);
-  const match = /^---\n([\s\S]*?)\n---\n/.exec(source);
-  if (!match?.[1]) throw new Error(`${file}: no front matter`);
-  return parse(match[1]);
-}
-
-const filesOf = (name: CollectionName): string[] =>
-  globSync(contentCollections[name].pattern, { cwd: join(contentDir, name) }).map((f) =>
-    join(contentDir, name, f),
-  );
-
-/** A run of digits and separators with ten digits or more reads as a phone number. */
-const phoneLike = /\+?\d[\d\s().-]{8,}\d/g;
-const looksLikePhone = (text: string): boolean =>
-  (text.match(phoneLike) ?? []).some((run) => run.replace(/\D/g, '').length >= 10);
-
-const names = Object.keys(contentCollections) as CollectionName[];
 
 describe('content files', () => {
   for (const name of names) {
@@ -75,9 +59,34 @@ describe('content files', () => {
           );
         }
       });
+
+      it('has balanced parentheses in every text, so no list item was split at a comma', () => {
+        for (const file of files) {
+          for (const value of textsIn(dataOf(file))) {
+            expect(balanced(value), `${relative(contentDir, file)}: "${value}"`).toBe(true);
+          }
+        }
+      });
     });
   }
 });
+
+/** Every string anywhere in a parsed content file. */
+function textsIn(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(textsIn);
+  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(textsIn);
+  return [];
+}
+
+function balanced(text: string): boolean {
+  let depth = 0;
+  for (const char of text) {
+    if (char === '(') depth++;
+    if (char === ')' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
 
 describe('schemas', () => {
   const profile = contentCollections.profile.schema();

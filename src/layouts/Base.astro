@@ -1,0 +1,79 @@
+---
+// Every page: language, alternates for each locale (SPEC §4.1), header, footer. Content comes
+// from the page; this layout holds only interface strings.
+import LanguageSuggestion from '../components/LanguageSuggestion.astro';
+import '../styles/global.css';
+import { defaultLocale, type Locale } from '../i18n/locales';
+import { alternates, localizePath } from '../i18n/routes';
+import { t, ui } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string | undefined;
+  /** The page's path in the default locale, such as "/projects/". */
+  path: string;
+  /** Pages that exist in every locale link to each other; error pages don't. */
+  translated?: boolean;
+}
+
+const { locale, title, description, path, translated = true } = Astro.props;
+const site = Astro.site ?? new URL('https://okangal.com');
+const versions = alternates(path);
+const others = versions.filter((v) => v.locale !== locale);
+const home = localizePath('/', locale);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {translated &&
+      versions.map((v) => (
+        <link rel="alternate" hreflang={v.locale} href={new URL(v.path, site).href} />
+      ))}
+    {translated && <link rel="alternate" hreflang="x-default" href={new URL(path, site).href} />}
+  </head>
+  <body>
+    {translated &&
+      locale === defaultLocale &&
+      others.map((v) => <LanguageSuggestion locale={v.locale} href={v.path} />)}
+    <header class="site-header">
+      <a class="brand" href={home}>
+        okangal.com
+      </a>
+      <nav aria-label={t(locale, 'nav.label')}>
+        <ul>
+          <li>
+            <a href={localizePath('/projects/', locale)}>{t(locale, 'nav.projects')}</a>
+          </li>
+          <li>
+            <a href={`${home}#contact`}>{t(locale, 'nav.contact')}</a>
+          </li>
+          {translated &&
+            others.map((v) => (
+              <li>
+                <a href={v.path} hreflang={v.locale} lang={v.locale}>
+                  {ui[v.locale]['language.name']}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <a href="https://github.com/o-kangal/portfolio">{t(locale, 'footer.source')}</a>
+    </footer>
+  </body>
+</html>
+
+<script>
+  // Nothing on the page depends on scripts; this only reveals the language suggestion.
+  import { showLanguageSuggestions } from '../lib/language-suggestion';
+  showLanguageSuggestions(document, navigator.languages, localStorage);
+</script>

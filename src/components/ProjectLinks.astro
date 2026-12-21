@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  links: CollectionEntry<'projects'>['data']['links'];
+}
+
+const { locale, links } = Astro.props;
+const items = [
+  { href: links.site, label: t(locale, 'project.site') },
+  { href: links.repo, label: t(locale, 'project.repo') },
+  { href: links.release, label: t(locale, 'project.release') },
+].filter((item): item is { href: string; label: string } => item.href !== undefined);
+---
+
+{items.length > 0 && (
+  <ul class="project-links">
+    {items.map((item) => (
+      <li>
+        <a href={item.href}>{item.label}</a>
+      </li>
+    ))}
+  </ul>
+)}

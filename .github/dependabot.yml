@@ -1,0 +1,32 @@
+# Weekly dependency updates, grouped to keep the pull requests few. Every update goes through CI
+# before it can be merged; a new release waits a week first (cooldown).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # @types/node follows the Node major in the workflows; move both together
+      # (docs/recipes.md, "Moving to a new Node major").
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # typescript-eslint supports TypeScript up to 6.0.x for now; lift this when it supports 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5

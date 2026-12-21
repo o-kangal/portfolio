@@ -1,0 +1,26 @@
+# Files the dev-kit renders and `check` compares: formatted by the kit, not by Prettier.
+/.claude/settings.json
+/.claude/skills/next-task/SKILL.md
+/.claude/skills/owasp-security/LICENSE
+/.claude/skills/owasp-security/SKILL.md
+/.claude/skills/owasp-security/UPSTREAM.md
+/.claude/skills/owasp-security/reference/config-and-supply-chain.md
+/.claude/skills/owasp-security/reference/languages.md
+/.claude/skills/owasp-security/reference/owasp-report.md
+/.claude/skills/owasp-security/reference/review-checklist.md
+/.claude/skills/security-audit/SKILL.md
+/.editorconfig
+/.github/dependabot.yml
+/.github/rulesets/main.json
+/.github/rulesets/release-tags.json
+/.github/workflows/ci.yml
+/.github/workflows/codeql.yml
+/.github/workflows/deploy.yml
+/.npmrc
+/docs/recipes.md
+/eslint.config.js
+/scripts/apply-github-settings.sh
+/scripts/check-live.mjs
+/tsconfig.json
+/.dev-kit.json
+/pnpm-lock.yaml

@@ -1,0 +1,27 @@
+{
+  "version": "0.5.0",
+  "modules": [
+    "cloudflare-pages",
+    "security",
+    "ts"
+  ],
+  "vars": {
+    "BUILD_COMMAND": "pnpm run build",
+    "CF_PROJECT": "okangal",
+    "DESCRIPTION": "Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and articles, built for people and AI agents alike.",
+    "DIST_DIR": "dist",
+    "FUNCTIONS": "true",
+    "NAME": "okangal.com",
+    "PRETTIER": "true",
+    "REPO": "o-kangal/portfolio",
+    "SITE_URL": "https://okangal.com"
+  },
+  "project": {
+    "permissions": {
+      "allow": [
+        "Edit(astro.config.mjs)"
+      ],
+      "deny": []
+    }
+  }
+}

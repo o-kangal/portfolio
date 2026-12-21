@@ -20,4 +20,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) to set it up and [`AGENTS.md`](AGENTS.m
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The content (texts, articles, the CV and images) is © Onur Kangal, all rights reserved.
+The code is released under the [MIT License](LICENSE). The content (texts, articles, the CV and images) is © Onur Kangal, all rights reserved, except an article that names its own license, such as the CC BY 4.0 guide in `src/content/articles/*/safe-oss-sandbox.md`.

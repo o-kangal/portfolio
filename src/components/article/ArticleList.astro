@@ -1,0 +1,31 @@
+---
+// Articles in a list: title linking to the article, date, description.
+import type { CollectionEntry } from 'astro:content';
+
+import type { Locale } from '../../i18n/locales';
+import { localizePath } from '../../i18n/routes';
+import { slugOf } from '../../lib/content';
+import { formatDay } from '../../lib/dates';
+
+interface Props {
+  locale: Locale;
+  articles: CollectionEntry<'articles'>[];
+  heading: 'h2' | 'h3';
+}
+
+const { locale, articles, heading: Heading } = Astro.props;
+---
+
+{articles.map((article) => (
+  <article class="article-summary">
+    <Heading>
+      <a href={localizePath(`/articles/${slugOf(article)}/`, locale)}>{article.data.title}</a>
+    </Heading>
+    <p class="article-meta">
+      <time datetime={article.data.published.toISOString().slice(0, 10)}>
+        {formatDay(article.data.published, locale)}
+      </time>
+    </p>
+    <p>{article.data.description}</p>
+  </article>
+))}

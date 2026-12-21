@@ -50,6 +50,9 @@ const home = localizePath('/', locale);
             <a href={localizePath('/projects/', locale)}>{t(locale, 'nav.projects')}</a>
           </li>
           <li>
+            <a href={localizePath('/articles/', locale)}>{t(locale, 'nav.articles')}</a>
+          </li>
+          <li>
             <a href={`${home}#contact`}>{t(locale, 'nav.contact')}</a>
           </li>
           {translated &&

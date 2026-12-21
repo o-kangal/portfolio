@@ -1,0 +1,71 @@
+---
+// One article (SPEC §3.4): title, dates, a link to its translation, the text, its license.
+import { render, type CollectionEntry } from 'astro:content';
+
+import Base from '../../layouts/Base.astro';
+import { locales, type Locale } from '../../i18n/locales';
+import { localizePath } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
+import { profile, slugOf } from '../../lib/content';
+import { formatDay } from '../../lib/dates';
+
+interface Props {
+  locale: Locale;
+  article: CollectionEntry<'articles'>;
+}
+
+const { locale, article } = Astro.props;
+const person = (await profile(locale)).data;
+const { title, description, published, updated, license, source } = article.data;
+const path = `/articles/${slugOf(article)}/`;
+const translations = locales.filter((l) => l !== locale);
+const day = (date: Date) => date.toISOString().slice(0, 10);
+const { Content } = await render(article);
+---
+
+<Base locale={locale} title={`${title} · ${person.name}`} description={description} path={path}>
+  <article class="article">
+    <header>
+      <h1>{title}</h1>
+      <p class="article-meta">
+        {`${t(locale, 'article.published')}: `}
+        <time datetime={day(published)}>{formatDay(published, locale)}</time>
+        {updated && (
+          <>
+            {` · ${t(locale, 'article.updated')}: `}
+            <time datetime={day(updated)}>{formatDay(updated, locale)}</time>
+          </>
+        )}
+      </p>
+      <ul class="article-translations">
+        {translations.map((other) => (
+          <li>
+            <a href={localizePath(path, other)} hreflang={other} lang={other}>
+              {t(other, 'article.translation')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </header>
+    <Content />
+    <footer class="article-footer">
+      {license && (
+        <p>
+          {`${t(locale, 'article.license')}: `}
+          <a href={license.url} rel="license">
+            {license.name}
+          </a>
+        </p>
+      )}
+      {source && (
+        <p>
+          {`${t(locale, 'article.source')}: `}
+          <a href={source}>{new URL(source).host}</a>
+        </p>
+      )}
+    </footer>
+  </article>
+  <p>
+    <a href={localizePath('/articles/', locale)}>{t(locale, 'article.all')}</a>
+  </p>
+</Base>

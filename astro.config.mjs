@@ -16,6 +16,9 @@ export default defineConfig({
   // (AGENTS.md invariant 7). Vite inlines processed scripts below assetsInlineLimit.
   build: { format: 'preserve', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
+  // Prism marks code tokens with classes that the stylesheet colours; Shiki, the default, writes
+  // an inline style on every token, which the Content Security Policy blocks.
+  markdown: { syntaxHighlight: 'prism' },
   integrations: [mdx()],
   i18n: {
     locales: [...locales],

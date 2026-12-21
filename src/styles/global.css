@@ -599,3 +599,115 @@ pre {
     transition: none !important;
   }
 }
+
+/* ---------- Compile effect (Task 8, Open Decision 5) ---------- */
+
+/* The effect sits behind the page; every section of the home page is an opaque paper card, so
+   text never meets the effect (SPEC §4.8). With z-index -1 and no stacking context above it, the
+   canvas paints over the page background and under everything else: header, cards, footer, HUD. */
+.compile-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body:has(.compile) main > section {
+  padding: var(--space-5);
+  background: var(--surface-page);
+  border-radius: var(--radius);
+}
+
+/* Room at the bottom, so the fixed HUD never covers the footer's link. */
+body:has(.compile) .site-footer {
+  padding-inline: var(--space-4);
+  padding-bottom: var(--space-7);
+  background: var(--surface-page);
+}
+
+@media (max-width: 40rem) {
+  body:has(.compile) main > section {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+/* Without WebGL or with reduced motion: a still, soft wash of the same ramp. */
+html.compile-static body:has(.compile) {
+  background:
+    radial-gradient(
+      60rem 40rem at 10% 0%,
+      color-mix(in srgb, var(--ramp-teal) 18%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 40rem at 90% 40%,
+      color-mix(in srgb, var(--ramp-saffron) 20%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      60rem 50rem at 20% 100%,
+      color-mix(in srgb, var(--ramp-vermilion) 14%, transparent),
+      transparent
+    ),
+    var(--surface-page);
+  background-attachment: fixed;
+}
+
+.compile-hud {
+  position: fixed;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.compile-hud ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compile-hud li {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-muted);
+}
+
+.compile-hud li + li {
+  border-left: 1px solid var(--line-soft);
+}
+
+.compile-hud li[aria-current='step'] {
+  background: var(--line-strong);
+  color: var(--text-on-accent);
+}
+
+.compile-hud button {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-left: var(--line-width) solid var(--line-strong);
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compile-hud button:hover {
+  background: var(--surface-sunken);
+}
+
+/* On small screens only the current stage and the control stay. */
+@media (max-width: 40rem) {
+  .compile-hud li:not([aria-current='step']) {
+    display: none;
+  }
+}

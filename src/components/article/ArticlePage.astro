@@ -8,6 +8,8 @@ import { localizePath } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 import { profile, slugOf } from '../../lib/content';
 import { formatDay } from '../../lib/dates';
+import { articleData } from '../../lib/structured-data';
+import { imageName } from '../../og/cards';
 
 interface Props {
   locale: Locale;
@@ -21,9 +23,26 @@ const path = `/articles/${slugOf(article)}/`;
 const translations = locales.filter((l) => l !== locale);
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const { Content } = await render(article);
+const here = localizePath(path, locale);
+const absolute = (to: string): string => new URL(to, Astro.site).href;
+const data = articleData({
+  locale,
+  url: absolute(here),
+  image: absolute(`/og/${imageName(here)}.png`),
+  home: absolute(localizePath('/', locale)),
+  person,
+  article: article.data,
+});
 ---
 
-<Base locale={locale} title={`${title} · ${person.name}`} description={description} path={path}>
+<Base
+  locale={locale}
+  title={`${title} · ${person.name}`}
+  description={description}
+  path={path}
+  type="article"
+  data={data}
+>
   <article class="article">
     <header>
       <h1>{title}</h1>

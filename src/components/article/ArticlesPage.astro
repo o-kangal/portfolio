@@ -15,7 +15,12 @@ const person = (await profile(locale)).data;
 const all = await articles(locale);
 ---
 
-<Base locale={locale} title={`${t(locale, 'section.articles')} · ${person.name}`} path="/articles/">
+<Base
+  locale={locale}
+  title={`${t(locale, 'section.articles')} · ${person.name}`}
+  description={`${person.name}, ${person.role}. ${t(locale, 'section.articles')}: ${all.map((a) => a.data.title).join(', ')}.`}
+  path="/articles/"
+>
   <h1>{t(locale, 'section.articles')}</h1>
   <p>
     <a href={localizePath('/rss.xml', locale)} type="application/rss+xml">

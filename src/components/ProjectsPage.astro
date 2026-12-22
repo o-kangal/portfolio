@@ -14,7 +14,12 @@ const person = (await profile(locale)).data;
 const all = await projects(locale);
 ---
 
-<Base locale={locale} title={`${t(locale, 'section.projects')} · ${person.name}`} path="/projects/">
+<Base
+  locale={locale}
+  title={`${t(locale, 'section.projects')} · ${person.name}`}
+  description={`${person.name}, ${person.role}. ${t(locale, 'section.projects')}: ${all.map((p) => p.data.title).join(', ')}.`}
+  path="/projects/"
+>
   <h1>{t(locale, 'section.projects')}</h1>
   {all.map((project) => (
     <ProjectSummary locale={locale} project={project} heading="h2" />

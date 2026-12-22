@@ -1,44 +1,27 @@
 ---
 // Every page: language, alternates for each locale (SPEC §4.1), header, footer. Content comes
 // from the page; this layout holds only interface strings.
+import Head, { type Props as HeadProps } from '../components/Head.astro';
 import LanguageSuggestion from '../components/LanguageSuggestion.astro';
 // Self-hosted fonts (SPEC §4.12): the browser fetches only the subsets a page's text needs.
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/pixelify-sans';
 import '../styles/global.css';
-import { defaultLocale, type Locale } from '../i18n/locales';
+import { defaultLocale } from '../i18n/locales';
 import { alternates, localizePath } from '../i18n/routes';
 import { t, ui } from '../i18n/ui';
 
-interface Props {
-  locale: Locale;
-  title: string;
-  description?: string | undefined;
-  /** The page's path in the default locale, such as "/projects/". */
-  path: string;
-  /** Pages that exist in every locale link to each other; error pages don't. */
-  translated?: boolean;
-}
+type Props = HeadProps;
 
-const { locale, title, description, path, translated = true } = Astro.props;
-const site = Astro.site ?? new URL('https://okangal.com');
-const versions = alternates(path);
-const others = versions.filter((v) => v.locale !== locale);
+const { locale, path, translated = true, ...head } = Astro.props;
+const others = alternates(path).filter((v) => v.locale !== locale);
 const home = localizePath('/', locale);
 ---
 
 <html lang={locale}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    {translated &&
-      versions.map((v) => (
-        <link rel="alternate" hreflang={v.locale} href={new URL(v.path, site).href} />
-      ))}
-    {translated && <link rel="alternate" hreflang="x-default" href={new URL(path, site).href} />}
+    <Head locale={locale} path={path} translated={translated} {...head} />
   </head>
   <body>
     <a class="skip-link" href="#content">

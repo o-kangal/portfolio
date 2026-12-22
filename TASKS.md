@@ -325,7 +325,7 @@ pnpm run test
 
 ### Task 11: SEO & Metadata
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** SEO
 - **Human Step:** None
 - **Entry Points:** every page

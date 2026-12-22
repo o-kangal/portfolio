@@ -13,6 +13,7 @@ import { localizePath } from '../i18n/routes';
 import { t } from '../i18n/ui';
 import { articles, education, experience, profile, projects, skills } from '../lib/content';
 import { formatPeriod } from '../lib/dates';
+import { profilePage } from '../lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -31,9 +32,22 @@ const latest = (await articles(locale)).slice(0, 3);
 const groups = await skills(locale);
 const schools = await education(locale);
 const present = t(locale, 'period.present');
+const data = profilePage({
+  locale,
+  url: new URL(localizePath('/', locale), Astro.site).href,
+  person,
+  schools: schools.map((school) => school.data),
+});
 ---
 
-<Base locale={locale} title={`${person.name} · ${person.role}`} description={person.pitch} path="/">
+<Base
+  locale={locale}
+  title={`${person.name} · ${person.role}`}
+  description={person.pitch}
+  path="/"
+  type="profile"
+  data={data}
+>
   <script is:inline src="/hub-first.js"></script>
   <CompileEffect locale={locale} />
   <section class="hero" aria-labelledby="hero-title">

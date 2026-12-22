@@ -56,9 +56,9 @@ export function startSettle(root: Document, sections: string): void {
         scrollY,
         viewport: innerHeight,
         maxScroll: root.documentElement.scrollHeight - innerHeight,
-        starts: [...root.querySelectorAll(sections)].map(
-          (s) => s.getBoundingClientRect().top + scrollY - header,
-        ),
+        starts: [...root.querySelectorAll(sections)]
+          .filter((s) => !s.hasAttribute('hidden') && s.getClientRects().length > 0)
+          .map((s) => s.getBoundingClientRect().top + scrollY - header),
         peakSpeed,
         travelled,
       });

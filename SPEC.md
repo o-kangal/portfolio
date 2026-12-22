@@ -19,7 +19,7 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
 ## 2. Scope
 
 - **In scope:**
-  - Home page: introduction, featured and other projects, experience, skills, education and languages, contact.
+  - Home page: introduction, featured and other projects, experience, skills, education and languages, contact. On a roomy screen with motion allowed, a script shows it as a hub: the introduction in the centre, and a card for every section that opens it as a panel; the visitor can switch to the linear page.
   - A page per project and per article, with index pages for both; RSS feeds for articles in each language.
   - English at `/`, Turkish at `/tr/`, with the same structure in both.
   - The "code → pixels → vivid" visual identity: a scroll-driven effect in which the page compiles from its own source, project visuals that resolve from code to pixels to the real screenshot, and one or two playful touches.

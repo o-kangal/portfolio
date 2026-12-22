@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import ArticleList from './article/ArticleList.astro';
 import Certifications from './Certifications.astro';
 import CompileEffect from './hero/CompileEffect.astro';
+import Hub from './hero/Hub.astro';
 import ProjectSummary from './ProjectSummary.astro';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/locales';
@@ -33,6 +34,7 @@ const present = t(locale, 'period.present');
 ---
 
 <Base locale={locale} title={`${person.name} · ${person.role}`} description={person.pitch} path="/">
+  <script is:inline src="/hub-first.js"></script>
   <CompileEffect locale={locale} />
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title">{person.name}</h1>
@@ -49,7 +51,16 @@ const present = t(locale, 'period.present');
         <a href="#contact">{t(locale, 'hero.contact')}</a>
       </li>
     </ul>
+    <button
+      type="button"
+      class="hub-toggle"
+      data-hub-toggle
+      data-all={t(locale, 'hub.all')}
+      data-overview={t(locale, 'hub.overview')}
+      hidden
+    />
   </section>
+  <Hub locale={locale} />
 
   {featured.length > 0 && (
     <section aria-labelledby="featured-title">

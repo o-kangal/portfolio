@@ -89,18 +89,20 @@ type Play = (from: number, to: number) => Promise<void>;
 /**
  * Lays a section's own source over it, clear at first; returns what plays it, or nothing when the
  * browser can't draw the layer (then the section simply shows). A layer that ends clear is gone.
+ * It can cover only the top `height` pixels, when the rest is off screen.
  */
 function mount(
   section: HTMLElement,
   palette: Colours,
+  height = section.offsetHeight,
 ): { cover: () => void; play: Play } | undefined {
   const width = section.offsetWidth;
-  const height = section.offsetHeight;
   const canvas = document.createElement('canvas');
   canvas.className = 'reveal-layer';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = width;
   canvas.height = height;
+  canvas.style.height = `${height}px`;
   const context = canvas.getContext('2d');
   const source = document.createElement('canvas');
   source.width = width;
@@ -115,7 +117,9 @@ function mount(
   ink.font = '11px "JetBrains Mono Variable", monospace';
   const step = ink.measureText('m').width;
   const perLine = Math.max(1, Math.floor((width - 16) / step));
-  const lines = linesOf(runsOf(section.outerHTML.replace(/\s+/g, ' ')), perLine);
+  // No more of the code than the layer shows.
+  const code = section.outerHTML.replace(/\s+/g, ' ').slice(0, perLine * Math.ceil(height / 16));
+  const lines = linesOf(runsOf(code), perLine);
   for (let y = 14, i = 0; y < height; y += 16, i++) {
     let x = 8;
     for (const run of lines[i % lines.length] ?? []) {
@@ -139,19 +143,27 @@ function mount(
       y,
       start: cellStart(y / height, Math.random()),
       colour: palette.ramp[hue] ?? palette.paper,
+      /** What is drawn now: 2 is source, 0 is clear, between them a pixel's opacity. */
+      drawn: 0,
     };
   });
 
   section.append(canvas);
 
   const draw = (progress: number): void => {
-    context.clearRect(0, 0, width, height);
+    // Only the cells that change are drawn: a large section has thousands of them.
     for (const cell of cells) {
       const state = cellState(progress, cell.start);
+      // Pixels fade in four steps, so a fading cell isn't drawn again in every frame.
+      const alpha = state.stage === 'pixel' ? Math.ceil(state.alpha * 4) / 4 : 0;
+      const next = state.stage === 'source' ? 2 : alpha;
+      if (next === cell.drawn) continue;
+      cell.drawn = next;
+      context.clearRect(cell.x, cell.y, size, size);
       if (state.stage === 'source') {
         context.drawImage(source, cell.x, cell.y, size, size, cell.x, cell.y, size, size);
       } else if (state.stage === 'pixel') {
-        context.globalAlpha = state.alpha;
+        context.globalAlpha = alpha;
         context.fillStyle = cell.colour;
         context.fillRect(cell.x, cell.y, size - 1, size - 1);
         context.globalAlpha = 1;
@@ -173,7 +185,22 @@ function mount(
       };
       requestAnimationFrame(frame);
     });
-  return { cover: () => draw(0), play };
+  const cover = (): void => {
+    context.drawImage(source, 0, 0);
+    for (const cell of cells) cell.drawn = 2;
+  };
+  return { cover, play };
+}
+
+/** Compiles one section now, wherever it is; one that is compiling already carries on. */
+export function compileSection(section: HTMLElement): void {
+  if (section.querySelector('.reveal-layer')) return;
+  const box = section.getBoundingClientRect();
+  const visible = Math.ceil(Math.min(box.height, innerHeight - box.top));
+  const layer = visible > 0 ? mount(section, colours(), visible) : undefined;
+  layer?.cover();
+  section.classList.add('revealed');
+  void layer?.play(0, 1);
 }
 
 /** How long the code stays up when the page is shown as code again, in seconds. */
@@ -188,7 +215,8 @@ export async function showCode(root: Document): Promise<void> {
   const layers = [...root.querySelectorAll<HTMLElement>(revealTargets)]
     .filter((section) => {
       const box = section.getBoundingClientRect();
-      return box.bottom > 0 && box.top < innerHeight && !section.querySelector('.reveal-layer');
+      if (section.hasAttribute('hidden') || section.querySelector('.reveal-layer')) return false;
+      return box.bottom > 0 && box.top < innerHeight;
     })
     .map((section) => mount(section, palette))
     .filter((layer) => layer !== undefined);
@@ -248,6 +276,7 @@ export function startReveal(root: Document): void {
         if (!entry.isIntersecting) continue;
         const section = entry.target as HTMLElement;
         cover.unobserve(section);
+        if (section.classList.contains('revealed')) continue;
         const layer = mount(section, palette);
         layer?.cover();
         section.classList.add('revealed');

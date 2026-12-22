@@ -1,5 +1,6 @@
 // The CV as data, in the JSON Resume format (jsonresume.org), from the same content as the pages.
 // Like every page it leaves out the phone number (SPEC §4.5): the content doesn't hold it.
+import { resumeFile } from './paths';
 import type { Locale } from '../i18n/locales';
 import { localizePath } from '../i18n/routes';
 import {
@@ -14,9 +15,6 @@ import {
 
 export const resumeSchema =
   'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json';
-
-/** Where a locale's CV data is served. */
-export const resumePath = (locale: Locale): string => localizePath('/resume.json', locale);
 
 export async function resume(locale: Locale, site: URL) {
   const absolute = (path: string): string => new URL(localizePath(path, locale), site).href;
@@ -64,7 +62,7 @@ export async function resume(locale: Locale, site: URL) {
       date: data.issued.toISOString().slice(0, 10),
       ...(data.links.verify && { url: data.links.verify }),
     })),
-    meta: { canonical: new URL(resumePath(locale), site).href, version: 'v1.0.0' },
+    meta: { canonical: new URL(resumeFile(locale), site).href, version: 'v1.0.0' },
   };
 }
 

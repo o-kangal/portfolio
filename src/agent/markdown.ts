@@ -3,7 +3,6 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 
-import { resumePath } from './resume';
 import { locales, type Locale } from '../i18n/locales';
 import { alternates, localizePath } from '../i18n/routes';
 import { t, ui } from '../i18n/ui';
@@ -18,7 +17,7 @@ import {
   slugOf,
 } from '../lib/content';
 import { formatDay, formatPeriod } from '../lib/dates';
-import { markdownPath } from './paths';
+import { markdownPath, resumeFile } from './paths';
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/articles/**/*.{png,jpg,webp}',
@@ -132,7 +131,7 @@ async function pagesOf(locale: Locale, site: URL): Promise<MarkdownPage[]> {
       `LinkedIn: ${person.links.linkedin}`,
       `GitHub: ${person.links.github}`,
       person.location,
-      `${t(locale, 'markdown.resume')}: ${href(resumePath(locale))}`,
+      `${t(locale, 'markdown.resume')}: ${href(resumeFile(locale))}`,
       `${t(locale, 'hero.cv')}: ${href('/Onur_Kangal_CV.pdf')}`,
     ]),
   ]);

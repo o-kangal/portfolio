@@ -213,7 +213,7 @@ pnpm run lint && pnpm run build
 
 ### Task 8: The "Compile" Effect
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** Frontend/Effects
 - **Human Step:** The owner reviews the effect on a phone and a desktop.
 - **Entry Points:** `/`, `/tr/`

@@ -1,7 +1,8 @@
 ---
 // The compile effect behind the home page (TASKS.md Task 8, Open Decision 5): a canvas and a small
-// render-pipeline HUD with a pause control and a panel of settings. Both stay hidden until the script starts the effect,
-// so without JavaScript, WebGL or motion the page is exactly the same, only calmer.
+// render-pipeline HUD with a pause control and a panel of settings. Both stay hidden until the
+// script starts the effect, so without JavaScript, WebGL or motion the page is exactly the same, only calmer.
+import CodeNote from './CodeNote.astro';
 import EffectTuner from './EffectTuner.astro';
 import { stages } from '../../effects/compile/progress';
 import type { Locale } from '../../i18n/locales';
@@ -14,7 +15,8 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<div class="compile" data-compile>
+<Fragment set:html={`<!-- ${t(locale, 'console.hello')} -->`} />
+<div class="compile" data-compile data-hello={t(locale, 'console.hello')}>
   <canvas class="compile-canvas" aria-hidden="true" hidden></canvas>
   <div
     class="compile-hud"
@@ -41,6 +43,7 @@ const { locale } = Astro.props;
       {t(locale, 'tuner.open')}
     </button>
     <EffectTuner locale={locale} />
+    <CodeNote locale={locale} />
   </div>
 </div>
 
@@ -50,6 +53,8 @@ const { locale } = Astro.props;
 
   const root = document.querySelector<HTMLElement>('[data-compile]');
   if (root) {
+    // For whoever opens the developer tools.
+    console.info(root.dataset['hello']);
     // The effect waits for an idle moment, but not for long: the introduction follows it.
     const start = () => startCompileEffect(root);
     if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });

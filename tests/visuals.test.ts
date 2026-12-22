@@ -20,6 +20,7 @@ import {
   type TuningName,
 } from '../src/effects/compile/progress';
 import { advance, lookOf, sweepPhase, timedPhase, visual } from '../src/effects/resolve/phases';
+import { linesOf, runsOf } from '../src/effects/reveal';
 import { locales } from '../src/i18n/locales';
 import { localizePath } from '../src/i18n/routes';
 import { t } from '../src/i18n/ui';
@@ -126,6 +127,24 @@ describe('the values that steer the background', () => {
   });
 });
 
+describe('the code that covers a section', () => {
+  const code = '<h1 id="a">Onur Kangal</h1> <p>Full-stack</p>';
+
+  it('tells the words a person can read from the markup', () => {
+    const words = runsOf(code).filter((run) => run.readable);
+    expect(words.map((run) => run.text)).toEqual(['Onur Kangal', 'Full-stack']);
+  });
+
+  it('wraps to the width without losing or adding a character', () => {
+    for (const width of [1, 7, 200]) {
+      const lines = linesOf(runsOf(code), width);
+      const texts = lines.map((line) => line.map((run) => run.text).join(''));
+      expect(texts.join('')).toBe(code);
+      expect(texts.slice(0, -1).every((text) => text.length === width)).toBe(true);
+    }
+  });
+});
+
 describe.each(locales)('built %s pages', (locale) => {
   const page = (path: string) => readBuilt(builtSite(), fileOfUrlPath(localizePath(path, locale)));
   const projects = filesOf('projects')
@@ -174,6 +193,16 @@ describe.each(locales)('built %s pages', (locale) => {
     for (const { slug } of projects.filter((p) => p.data.image)) {
       expect(page(`/projects/${slug}/`), slug).toContain('data-visual="sweep-in-view"');
     }
+  });
+
+  it('say that the code is the page: a hidden note, the settings, the console, a comment', () => {
+    const html = page('/');
+    expect(html).toMatch(/<div class="code-note"[^>]*\shidden/);
+    expect(html).toContain(t(locale, 'note.text'));
+    expect(html.match(/data-show-code/g)).toHaveLength(2);
+    expect(html).toContain(`data-hello="${t(locale, 'console.hello')}"`);
+    expect(html).toContain(`<!-- ${t(locale, 'console.hello')} -->`);
+    expect(page('/projects/')).not.toContain('data-code-note');
   });
 
   it('name every value of the code block', () => {

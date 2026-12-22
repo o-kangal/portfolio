@@ -11,6 +11,7 @@ import {
   stages,
   targetProgress,
 } from './progress';
+import { startNote } from './note';
 import { startTuner } from './tuner';
 
 const pausedKey = 'compile-effect-paused';
@@ -61,12 +62,15 @@ export function startCompileEffect(root: HTMLElement): void {
   let shown = '';
   // The intro runs on wall-clock time, so a slow device doesn't stretch it.
   const started = performance.now();
+  let rewinding = false;
   engine.aim = () => {
-    const progress = targetProgress(
-      (performance.now() - started) / 1000,
-      scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight),
-      engine.tuned.compiled,
-    );
+    const progress = rewinding
+      ? 0
+      : targetProgress(
+          (performance.now() - started) / 1000,
+          scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight),
+          engine.tuned.compiled,
+        );
     const stage = stageOf(progress);
     if (stage !== shown) {
       shown = stage;
@@ -142,4 +146,18 @@ export function startCompileEffect(root: HTMLElement): void {
   const tuner = hud.querySelector<HTMLElement>('[data-compile-tuner]');
   const settings = hud.querySelector<HTMLButtonElement>('[data-compile-settings]');
   if (tuner && settings) startTuner(tuner, settings, engine);
+  const note = hud.querySelector<HTMLElement>('[data-code-note]');
+  const close = hud.querySelector<HTMLButtonElement>('[data-note-close]');
+  if (note && close && settings) {
+    startNote({
+      note,
+      close,
+      settings,
+      replays: hud.querySelectorAll<HTMLButtonElement>('[data-show-code]'),
+      rewind: (on) => {
+        rewinding = on;
+        if (!engine.running) engine.drawStill();
+      },
+    });
+  }
 }

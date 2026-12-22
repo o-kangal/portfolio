@@ -961,7 +961,8 @@ html.compile-static body:has(.compile) {
   text-align: right;
 }
 
-.tuner button {
+.tuner button,
+.code-note button {
   min-height: 2rem;
   padding: 0 var(--space-2);
   background: transparent;
@@ -972,8 +973,51 @@ html.compile-static body:has(.compile) {
   cursor: pointer;
 }
 
-.tuner button:hover {
+.tuner button:hover,
+.code-note button:hover {
   background: var(--surface-sunken);
+}
+
+.tuner .tuner-code {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* The note that the code is the page (Task 9b): in the same place as the settings. */
+.code-note {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: calc(-1 * var(--line-width));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: min(23rem, 100vw - 2 * var(--space-2));
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-text);
+}
+
+/* The open settings take its place; it is back when they close. */
+.tuner:not([hidden]) ~ .code-note {
+  display: none;
+}
+
+.code-note p {
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.code-note [data-show-code] {
+  background: var(--line-strong);
+  color: var(--text-on-accent);
+}
+
+.code-note [data-show-code]:hover {
+  background: var(--accent-text);
 }
 
 /* On small screens only the current stage and the controls stay, closer together. */

@@ -69,6 +69,7 @@ const home = localizePath('/', locale);
   // Nothing on the page depends on scripts; this reveals the language suggestion, lets cards
   // lean toward a fine pointer and lets sections rise into view.
   import { showLanguageSuggestions } from '../lib/language-suggestion';
+  import { startWebMcp } from '../agent/webmcp';
   import { startScrollableCode } from '../lib/scrollable-code';
   import { startCardTilt } from '../effects/tilt';
   import { startReveal } from '../effects/reveal';
@@ -76,4 +77,5 @@ const home = localizePath('/', locale);
   startScrollableCode(document);
   startCardTilt(document);
   startReveal(document);
+  void startWebMcp(document, window);
 </script>

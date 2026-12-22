@@ -126,6 +126,20 @@ export class Painter {
   }
 }
 
+const turns: (() => void)[] = [];
+
+/** Runs the work in its own frame: several visuals prepared in one frame would hold the page up. */
+function inTurn(work: () => void): void {
+  turns.push(work);
+  if (turns.length > 1) return;
+  const next = (): void => {
+    turns[0]?.();
+    turns.shift();
+    if (turns.length > 0) requestAnimationFrame(next);
+  };
+  requestAnimationFrame(next);
+}
+
 /**
  * Prepares a visual once it comes near the screen and its image has loaded, and again when its
  * size changes; `ready` then draws it. Until then, and if the canvas fails, the image shows.
@@ -138,12 +152,14 @@ export function prepare(box: HTMLElement, ready: (painter: Painter) => void): vo
   const start = (): void => {
     const painter = new Painter(canvas, image, source);
     const layout = (): void => {
+      if (image.clientWidth === painter.width) return;
       const drawn = painter.layout();
       canvas.hidden = !drawn;
       if (drawn) ready(painter);
     };
     new ResizeObserver(() => {
-      if (image.clientWidth !== painter.width) layout();
+      // Hidden, as in a closed panel of the hub, it has no size and keeps what it drew.
+      if (image.clientWidth > 0 && image.clientWidth !== painter.width) inTurn(layout);
     }).observe(image);
   };
   const near = new IntersectionObserver(

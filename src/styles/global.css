@@ -81,7 +81,7 @@ img {
   height: auto;
 }
 
-[hidden] {
+[hidden]:not([hidden='until-found']) {
   display: none !important;
 }
 
@@ -1037,5 +1037,337 @@ html.compile-static body:has(.compile) {
 
   .tuner {
     width: min(23rem, 100vw - 2 * var(--space-2));
+  }
+}
+
+/* ---------- Hub (src/effects/hub.ts, Task 9c) ---------- */
+
+.hub-toggle {
+  margin-top: var(--space-4);
+  padding: var(--space-1) 0;
+  background: transparent;
+  border: 0;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Its place is kept until the script shows it, so the introduction doesn't jump. */
+.hub-on .hub-toggle[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+.hub-toggle {
+  display: block;
+  min-height: 2.25rem;
+}
+
+.hub-on body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.hub-on main {
+  position: relative;
+  flex: 1;
+  width: min(92rem, 100% - 2 * var(--space-4));
+}
+
+.hub-on main > section:not(.hero, .hub-panel, [hidden='until-found']),
+.hub-open main > .hero {
+  display: none;
+}
+
+/* The browser's search still looks into the closed sections, so they only move out of sight. */
+.hub-on body main > section[hidden='until-found'] {
+  position: absolute;
+  left: -200vw;
+  width: 100%;
+  margin: 0;
+}
+
+/* A panel starts at the top, below the header and its close button, also from a direct link. */
+.hub-open {
+  scroll-padding-top: 14rem;
+}
+
+/* The overview: the introduction in the middle column, the cards in the outer ones. */
+.hub-on:not(.hub-open) main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem) minmax(0, 1fr);
+  align-items: center;
+  padding-block: var(--space-4);
+}
+
+.hub-on:not(.hub-open) .hero {
+  grid-column: 2;
+  margin: 0;
+  z-index: 1;
+}
+
+.hub-on:not(.hub-open) .hero h1 {
+  font-size: var(--step-3);
+}
+
+.hub-on:not(.hub-open) .hero .pitch {
+  font-size: var(--step-1);
+}
+
+.hub-on:not(.hub-open) .hub {
+  position: absolute;
+  inset: var(--space-4) 0;
+}
+
+.hub ul {
+  display: grid;
+  grid-template-columns: repeat(2, calc((100% - 30rem) / 2 - var(--space-6)));
+  grid-auto-rows: 1fr;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3) 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-open .hub ul,
+.hub-open .hub svg {
+  display: none;
+}
+
+.hub svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hub path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.8s ease-out,
+    stroke 0.3s,
+    stroke-width 0.3s;
+}
+
+.hub-ready .hub path {
+  stroke-dashoffset: 0;
+}
+
+/* While one card has the focus, the others step back. */
+.hub.focusing path {
+  stroke: var(--line-soft);
+}
+
+.hub.focusing path.lit {
+  stroke: var(--accent-text);
+  stroke-width: 4;
+}
+
+.hub li {
+  counter-increment: hub;
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+}
+
+.hub-ready .hub li {
+  opacity: 1;
+  animation: hub-card 0.35s steps(6) backwards;
+}
+
+.hub li:nth-child(n + 3) {
+  animation-delay: 0.08s;
+}
+
+.hub li:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+
+.hub li:nth-child(n + 7) {
+  animation-delay: 0.24s;
+}
+
+/* The cards pop in once; on the way back only the one that was open moves, above the rest. */
+.hub-visited .hub li {
+  animation: none;
+}
+
+.hub li.returning {
+  z-index: 2;
+}
+
+@keyframes hub-card {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+.hub a {
+  position: relative;
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-strong);
+  text-decoration: none;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.hub a.focused {
+  box-shadow: 0 16px 32px rgb(31 29 26 / 0.16);
+}
+
+.hub.focusing a:not(.focused) {
+  border-color: var(--line-soft);
+}
+
+.hub a::before {
+  content: counter(hub, decimal-leading-zero) ' /';
+  font-family: var(--font-pixel);
+  font-size: var(--step--1);
+  color: var(--accent-text);
+}
+
+.hub a strong {
+  display: block;
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.hub a span {
+  display: block;
+  overflow: hidden;
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hub-open .hub {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 5;
+  width: min(var(--page-width), 100%);
+  margin: 0 auto var(--space-3);
+}
+
+.hub [data-hub-close] {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hub [data-hub-close]:hover {
+  background: var(--line-strong);
+  color: var(--text-on-accent);
+}
+
+.hub kbd {
+  margin-inline-start: var(--space-2);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.hub-open main > .hub-panel {
+  width: min(var(--page-width), 100%);
+  margin-inline: auto;
+}
+
+.hub-panel > h2:focus {
+  outline: none;
+}
+
+/* Beside the bar rather than above it, where it would cover a card. */
+.hub-on .code-note {
+  bottom: calc(-1 * var(--line-width));
+  left: calc(100% + var(--space-2));
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+}
+
+.hub-on .code-note p {
+  flex: none;
+}
+
+/* Which leaves the bar room for the current stage only on narrower screens. */
+@media (max-width: 80rem) {
+  .hub-on .compile-hud li:not([aria-current='step']) {
+    display: none;
+  }
+}
+
+/* On low screens everything moves closer together, so the overview ends above the bar. */
+@media (max-height: 47rem) {
+  .hub-on:not(.hub-open) main {
+    padding-block: var(--space-2) var(--space-3);
+  }
+
+  .hub-on:not(.hub-open) .hub {
+    inset: var(--space-2) 0 var(--space-3);
+  }
+
+  .hub-on:not(.hub-open) body main > .hero {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .hub-on:not(.hub-open) .site-header {
+    padding-block: var(--space-2);
+  }
+
+  .hub-on:not(.hub-open) .hero h1 {
+    margin-bottom: var(--space-2);
+    font-size: var(--step-2);
+  }
+
+  .hub-on:not(.hub-open) .hero :is(.role, .pitch, .availability) {
+    margin-bottom: var(--space-2);
+  }
+
+  .hub-on:not(.hub-open) .hero .pitch {
+    max-width: none;
+    font-size: var(--step-0);
+  }
+
+  .hub-on:not(.hub-open) .actions {
+    margin-top: var(--space-2);
+  }
+
+  .hub-on:not(.hub-open) .hub-toggle {
+    margin-top: var(--space-2);
+  }
+
+  .hub ul {
+    row-gap: var(--space-2);
+  }
+
+  .hub a {
+    padding: var(--space-2) var(--space-3);
   }
 }

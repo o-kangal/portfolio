@@ -1,5 +1,6 @@
 // Starts the compile effect on the home page, after the text is on screen. Nothing on the page
 // depends on it: without WebGL or with reduced motion it stays a calm static background.
+import { hubChanged, hubProgress, motionChanged } from '../hub';
 import { backgroundOpened } from '../opening';
 import { CompileEngine, type Palette } from './engine';
 import {
@@ -68,7 +69,7 @@ export function startCompileEffect(root: HTMLElement): void {
       ? 0
       : targetProgress(
           (performance.now() - started) / 1000,
-          scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight),
+          hubProgress(scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight)),
           engine.tuned.compiled,
         );
     const stage = stageOf(progress);
@@ -85,6 +86,8 @@ export function startCompileEffect(root: HTMLElement): void {
   let paused = localStorage.getItem(pausedKey) === '1';
   const run = (): void => {
     pause.setAttribute('aria-pressed', String(paused));
+    html.classList.toggle('motion-paused', paused);
+    document.dispatchEvent(new Event(motionChanged));
     pause.textContent = (paused ? pause.dataset['play'] : pause.dataset['pause']) ?? '';
     if (paused || document.hidden) {
       engine.stop();
@@ -124,6 +127,10 @@ export function startCompileEffect(root: HTMLElement): void {
     },
     { passive: true },
   );
+
+  document.addEventListener(hubChanged, () => {
+    if (!engine.running) engine.drawStill();
+  });
 
   let resizeTimer = 0;
   addEventListener('resize', () => {

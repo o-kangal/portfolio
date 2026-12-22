@@ -53,6 +53,10 @@ const en = {
   'note.close': 'Close',
   'console.hello':
     'Hello! The code behind the cards is not decoration: it is the HTML of this page, which compiles from it. The rest is at https://github.com/o-kangal/portfolio',
+  'hub.label': 'Sections of this page',
+  'hub.close': 'Back to the overview',
+  'hub.all': 'Show everything on one page',
+  'hub.overview': 'Show the overview',
   'stage.source': 'Source',
   'stage.rasterize': 'Pixels',
   'stage.resolve': 'Resolve',
@@ -130,6 +134,10 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     'note.close': 'Kapat',
     'console.hello':
       'Selam! Kartların arkasındaki kod süs değil: bu sayfanın kendi HTML’i, sayfa ondan derleniyor. Gerisi burada: https://github.com/o-kangal/portfolio',
+    'hub.label': 'Bu sayfanın bölümleri',
+    'hub.close': 'Genel görünüme dön',
+    'hub.all': 'Hepsini tek sayfada göster',
+    'hub.overview': 'Genel görünümü göster',
     'stage.source': 'Kaynak',
     'stage.rasterize': 'Piksel',
     'stage.resolve': 'Çözünürlük',

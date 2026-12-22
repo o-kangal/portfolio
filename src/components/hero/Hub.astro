@@ -1,0 +1,29 @@
+---
+// The frame of the home page's hub (src/effects/hub.ts), hidden until the script fills it with a
+// card for every section of the page.
+import type { Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<nav class="hub" aria-label={t(locale, 'hub.label')} data-hub hidden>
+  <svg aria-hidden="true"></svg>
+  <ul></ul>
+  <button type="button" data-hub-close hidden>
+    <span aria-hidden="true">← </span>
+    {t(locale, 'hub.close')} <kbd>Esc</kbd>
+  </button>
+</nav>
+
+<script>
+  import { startHub } from '../../effects/hub';
+
+  const root = document.querySelector<HTMLElement>('[data-hub]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-hub-toggle]');
+  if (root && toggle) startHub(root, toggle);
+</script>

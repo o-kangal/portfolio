@@ -12,7 +12,7 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc --noEmit",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc --noEmit && tsc -p functions",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run"
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@eslint/js": "10.0.1",
     "@fontsource/bricolage-grotesque": "5.3.2",
     "@fontsource/jetbrains-mono": "5.3.1",

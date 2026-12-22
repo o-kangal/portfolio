@@ -9,11 +9,13 @@ import { describe, expect, it } from 'vitest';
 
 import { dataOf, filesOf, localeOf } from './support/content-files';
 import { builtSite, collapse, htmlFiles, readBuilt, textOf, urlPathOf } from './support/site';
-import { markdownFor, startWebMcp, tools } from '../src/agent/webmcp';
+import { startWebMcp, tools } from '../src/agent/webmcp';
 import {
   aiCatalogPath,
   apiCatalogPath,
+  markdownFor,
   markdownPath,
+  mcpPath,
   skillIndexPath,
   skillPath,
 } from '../src/agent/paths';
@@ -37,7 +39,8 @@ const entries = (collection: CollectionName, locale: string) =>
 function expectServed(text: string): void {
   const found = [...text.matchAll(/https:\/\/okangal\.com(\/[^\s)"'>]*)/g)].map((m) => m[1] ?? '/');
   expect(found.length).toBeGreaterThan(0);
-  for (const address of found) {
+  // The MCP endpoint is a Function (tests/functions.test.ts), not a file.
+  for (const address of found.filter((path) => path !== mcpPath)) {
     const path = address.replace(/[.,;:]$/, '');
     const file = path.endsWith('/') ? `${path}index.html` : path;
     expect(existsSync(join(outDir, file)), address).toBe(true);

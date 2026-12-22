@@ -42,6 +42,10 @@ After every deploy, `scripts/check-live.mjs` checks that each page carries the h
 
 Functions live in `functions/` at the repository root: `wrangler pages deploy` bundles them from the directory it runs in, together with `dist/`.
 
+- This site has two: `functions/_middleware.ts` answers a page request with markdown when its `Accept` header asks for it, and `functions/mcp.ts` is the read-only MCP server. Their logic is in `src/agent/`, where the tests run it without Cloudflare.
+- `_routes.json` lists the addresses that run a Function, one by one. The build writes it from the content (`src/pages/[file].json.ts`), so a new page needs no change. Cloudflare allows 100 rules; the build fails above that.
+- On the free plan, Functions share 100,000 requests a day. With **Settings → Runtime → Fail open** (the project in the dashboard), pages are still served as HTML once they are used up; "Fail closed" would show an error page instead.
+- `wrangler pages dev dist`, at the version in `deploy.yml`, runs them locally after a build, with `_headers` and `_routes.json` applied. Files served through the middleware keep the headers of `_headers` (tried on 2026-12-22 with wrangler 4.170.0).
 - `functions/tsconfig.json` types them against `@cloudflare/workers-types`. Add that package as a devDependency at a version at least a day old: it is released almost daily, and CI rejects versions younger than the release age. Add `tsc -p functions` to the `typecheck` script once the first function exists; on an empty folder it fails with "No inputs were found".
 - `_headers` applies to static files only. A Function sets its own security headers (at least `X-Content-Type-Options: nosniff`, and a CSP if it returns HTML).
 - A function with only `onRequestGet` lets `HEAD` and other methods fall through to the static site. Export `onRequest`, branch on `request.method`, and answer anything else with `405` and an `Allow` header.

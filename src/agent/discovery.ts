@@ -3,8 +3,17 @@
 // 2026-12-22: RFC 9309, contentsignals.org, AI Catalog 0.9, RFC 9727, Agent Skills Discovery 0.2.0.
 import { createHash } from 'node:crypto';
 
-import { aiCatalogPath, markdownPath, skillName, skillPath } from './paths';
-import { resumePath, resumeSchema } from './resume';
+import { serverInfo } from './mcp';
+import {
+  aiCatalogPath,
+  markdownPath,
+  mcpPath,
+  resumeFile,
+  serverCardPath,
+  skillName,
+  skillPath,
+} from './paths';
+import { resumeSchema } from './resume';
 import { defaultLocale, locales } from '../i18n/locales';
 import { localizePath } from '../i18n/routes';
 import { ui } from '../i18n/ui';
@@ -51,7 +60,7 @@ export async function skill(site: URL): Promise<string> {
   const href = (path: string): string => new URL(path, site).href;
   const pages = locales.map(
     (locale) =>
-      `- ${ui[locale]['language.name']}: ${href(markdownPath(localizePath('/', locale)))}, CV data: ${href(resumePath(locale))}`,
+      `- ${ui[locale]['language.name']}: ${href(markdownPath(localizePath('/', locale)))}, CV data: ${href(resumeFile(locale))}`,
   );
   return `---
 name: ${skillName}
@@ -69,6 +78,7 @@ ${pages.join('\n')}
 - The home page's markdown links to every project and article.
 - Every page has a markdown version: add \`index.md\` to its address, as in ${href(markdownPath('/projects/'))}.
 - The CV data follows JSON Resume (${resumeSchema}).
+- An MCP server offers the same content as read-only tools: ${href(mcpPath)} (streamable HTTP).
 
 ## How to answer
 
@@ -100,7 +110,7 @@ export async function skillIndex(site: URL): Promise<object> {
 
 export const apiCatalog = (site: URL): object => ({
   linkset: locales.map((locale) => ({
-    anchor: new URL(resumePath(locale), site).href,
+    anchor: new URL(resumeFile(locale), site).href,
     'service-desc': [{ href: resumeSchema, type: 'application/schema+json' }],
     'service-doc': [{ href: new URL(skillPath, site).href, type: 'text/markdown' }],
   })),
@@ -121,11 +131,19 @@ export async function aiCatalog(site: URL): Promise<object> {
         description: describe(name),
         representativeQueries: questions,
       },
+      {
+        identifier: `urn:air:${site.host}:${skillName}:mcp`,
+        displayName: `MCP server of ${site.host}`,
+        type: 'application/mcp-server-card+json',
+        url: new URL(serverCardPath, site).href,
+        description: serverDescription,
+        representativeQueries: questions,
+      },
       ...locales.map((locale) => ({
         identifier: `urn:air:${site.host}:resume/${locale}`,
         displayName: `CV of ${name} (${ui[locale]['language.name']})`,
         type: 'application/json',
-        url: new URL(resumePath(locale), site).href,
+        url: new URL(resumeFile(locale), site).href,
         description: `The CV of ${name} as JSON Resume data.`,
         representativeQueries: [
           `what experience does ${name} have`,
@@ -135,3 +153,18 @@ export async function aiCatalog(site: URL): Promise<object> {
     ],
   };
 }
+
+/** At most 100 characters, as the card's schema asks. */
+export const serverDescription =
+  'Read the CV, projects and articles of Onur Kangal, in English or Turkish.';
+
+/** Tells clients where the MCP server is; what it offers they ask the server itself (SEP-2127). */
+export const serverCard = (site: URL): object => ({
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  name: `${site.host.split('.').reverse().join('.')}/site`,
+  version: serverInfo.version,
+  title: serverInfo.title,
+  description: serverDescription,
+  websiteUrl: site.href,
+  remotes: [{ type: 'streamable-http', url: new URL(mcpPath, site).href }],
+});

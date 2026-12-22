@@ -370,18 +370,18 @@ pnpm run test && pnpm run build
 
 ### Task 13: Agent Readiness II: Functions (Markdown Negotiation & MCP)
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** Feature
 - **Human Step:** After it is live, the owner adds the DNS-AID records in Cloudflare DNS (Task 17).
 - **Entry Points:** every page with `Accept: text/markdown`, `/mcp`, the MCP Server Card
 - **Read-Only Context Files:** `SPEC.md` §4.9–4.11, `docs/deploy.md` (Functions pitfalls), the MCP and Server Card (SEP-2127) specifications
 - **Target Files (Create/Modify):**
-  - `functions/_middleware.ts` (or per-route functions), `functions/mcp.ts`, `public/_routes.json`, `src/agent/**`
+  - `functions/_middleware.ts` (or per-route functions), `functions/mcp.ts`, `src/pages/[file].json.ts` (`_routes.json`), `src/agent/**`
   - `tests/functions.test.ts`
 - **Step-by-Step Instructions:**
   1. Markdown negotiation: serve the prebuilt markdown for `Accept: text/markdown`, HTML otherwise, `Vary: Accept` on both.
   2. A read-only MCP endpoint (streamable HTTP) with tools over published content; its Server Card, listed in `ai-catalog.json`.
-  3. `public/_routes.json` limits Functions to page routes and `/mcp`; static assets never invoke them. Note the free plan's daily limit and choose fail-open in the dashboard if Pages offers it.
+  3. `_routes.json`, built from the content, limits Functions to page routes and `/mcp`; static assets never invoke them. Note the free plan's daily limit and choose fail-open in the dashboard if Pages offers it.
   4. Security review of the Functions with the `owasp-security` skill.
 - **Verification:**
 

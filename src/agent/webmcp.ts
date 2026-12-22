@@ -1,7 +1,7 @@
 // WebMCP: the page offers read-only tools to an agent inside the browser. The draft moved from
 // `document.modelContext` (what Chrome ships today) to `window.toolManager`; both are supported
 // and nothing happens without them. https://webmachinelearning.github.io/webmcp/
-import { markdownPath } from './paths';
+import { markdownFor } from './paths';
 
 type Schema = Record<string, unknown>;
 
@@ -25,14 +25,6 @@ async function read(path: string): Promise<Response> {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path} answered ${String(response.status)}`);
   return response;
-}
-
-/** The markdown file of a page of this site, from a path or a full address. */
-export function markdownFor(page: string, origin: string): string {
-  const url = new URL(page, origin);
-  if (url.origin !== origin) throw new Error('Only pages of this site can be read');
-  const path = url.pathname.replace(/index\.(md|html)$/, '');
-  return markdownPath(path.endsWith('/') ? path : `${path}/`);
 }
 
 export function tools(page: Document): Tool[] {

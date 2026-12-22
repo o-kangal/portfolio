@@ -22,7 +22,7 @@
 │   ├── effects/      # Canvas/WebGL islands. Progressive enhancement only; they hold no content.
 │   ├── agent/        # Builders for markdown versions, catalogs, JSON and WebMCP tools, all from src/content.
 │   └── styles/       # Design tokens and global styles.
-├── public/           # Copied to dist/ as is: _headers, _routes.json, fonts, icons.
+├── public/           # Copied to dist/ as is: _headers, fonts, icons.
 ├── functions/        # Cloudflare Pages Functions: markdown negotiation, read-only MCP. Nothing that writes.
 ├── scripts/          # Build and deploy helpers (check-live.mjs comes from dev-kit).
 ├── tests/            # Vitest suites; tests/fixtures/ holds test inputs only.
@@ -53,7 +53,7 @@ Always run these commands from the repository root:
 5. **Motion is opt-out and pausable.** Effects honour `prefers-reduced-motion`, stop when off screen or hidden, expose a pause control, and fall back to a static image without WebGL.
 6. **Readable over effects.** Text sits on opaque surfaces with WCAG 2.2 AA contrast in every effect state.
 7. **Strict CSP.** No inline scripts or `'unsafe-inline'` for scripts; the only third-party origin is Cloudflare Web Analytics.
-8. **Functions are read-only and fenced.** They have no side effects, need no secrets, and `public/_routes.json` limits them to their paths, so static files never invoke a Function.
+8. **Functions are read-only and fenced.** They have no side effects, need no secrets, and `_routes.json`, built from the content (`src/pages/[file].json.ts`), limits them to their paths, so static files never invoke a Function.
 9. **Agent surfaces are generated and tested.** Markdown versions, `/.well-known/` files, the sitemap and the MCP Server Card are built from content and checked by tests for shape and content type.
 
 ---

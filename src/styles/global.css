@@ -87,6 +87,28 @@ img {
 
 /* ---------- Page frame ---------- */
 
+/* The first stop of the keyboard, out of sight until it has the focus. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 30;
+  padding: var(--space-2) var(--space-3);
+  background: var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-on-accent);
+  font-weight: 700;
+}
+
+.skip-link:not(:focus) {
+  translate: 0 -200%;
+}
+
+/* It takes the focus from the skip link; a ring around the whole page would say nothing. */
+main:focus {
+  outline: none;
+}
+
 .site-header,
 main,
 .site-footer {
@@ -822,11 +844,28 @@ body:has(.compile) main > section {
   box-shadow: 0 12px 32px rgb(31 29 26 / 0.1);
 }
 
+/* The fixed bar at the bottom never hides what has the focus (WCAG 2.4.11). */
+html:has(.compile) {
+  scroll-padding-bottom: 5rem;
+}
+
+@media (max-width: 40rem) {
+  html:has(.code-note:not([hidden])) {
+    scroll-padding-bottom: 12rem;
+  }
+}
+
 /* Room at the bottom, so the fixed HUD never covers the footer's link. */
 body:has(.compile) .site-footer {
   padding-inline: var(--space-4);
   padding-bottom: var(--space-7);
   background: var(--surface-page);
+}
+
+@media (max-width: 40rem) {
+  body:has(.code-note:not([hidden])) .site-footer {
+    padding-bottom: 12rem;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -1079,8 +1118,21 @@ html.compile-static body:has(.compile) {
 }
 
 .hub-on main > section:not(.hero, .hub-panel, [hidden='until-found']),
-.hub-open main > .hero {
+.hub-open main > .hero > :not(h1) {
   display: none;
+}
+
+/* With a panel open the page's title stays, for screen readers. */
+.hub-open body main > .hero {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The browser's search still looks into the closed sections, so they only move out of sight. */

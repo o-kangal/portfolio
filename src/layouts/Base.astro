@@ -41,6 +41,9 @@ const home = localizePath('/', locale);
     {translated && <link rel="alternate" hreflang="x-default" href={new URL(path, site).href} />}
   </head>
   <body>
+    <a class="skip-link" href="#content">
+      {t(locale, 'nav.skip')}
+    </a>
     {translated &&
       locale === defaultLocale &&
       others.map((v) => <LanguageSuggestion locale={v.locale} href={v.path} />)}
@@ -70,7 +73,7 @@ const home = localizePath('/', locale);
         </ul>
       </nav>
     </header>
-    <main>
+    <main id="content" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
@@ -83,9 +86,11 @@ const home = localizePath('/', locale);
   // Nothing on the page depends on scripts; this reveals the language suggestion, lets cards
   // lean toward a fine pointer and lets sections rise into view.
   import { showLanguageSuggestions } from '../lib/language-suggestion';
+  import { startScrollableCode } from '../lib/scrollable-code';
   import { startCardTilt } from '../effects/tilt';
   import { startReveal } from '../effects/reveal';
   showLanguageSuggestions(document, navigator.languages, localStorage);
+  startScrollableCode(document);
   startCardTilt(document);
   startReveal(document);
 </script>

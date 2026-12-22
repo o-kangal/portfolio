@@ -307,6 +307,12 @@ export function startHub(root: HTMLElement, toggle: HTMLButtonElement): void {
     if (state === 'off' || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const link = event.target instanceof Element ? event.target.closest('a') : null;
     if (link?.pathname !== location.pathname) return;
+    // The skip link leads to the open panel, not out of it.
+    if (open && link.hash === `#${main.id}`) {
+      event.preventDefault();
+      open.title.focus();
+      return;
+    }
     if (!areas.some(({ card }) => card.hash === link.hash)) return;
     event.preventDefault();
     visit(link.hash);

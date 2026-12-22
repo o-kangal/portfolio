@@ -163,7 +163,8 @@ describe.each(locales)('%s pages', (locale) => {
     expect(page).toMatch(/<canvas class="compile-canvas" aria-hidden="true" hidden>/);
     expect(page).toMatch(/<div class="compile-hud"[^>]* hidden>/);
     const pause = /<button[^>]*data-compile-pause[^>]*>/.exec(page)?.[0] ?? '';
-    expect(pause).toContain('aria-pressed="false"');
+    // Its label changes with the state, so a pressed state would contradict it.
+    expect(pause).not.toContain('aria-pressed');
     expect(pause).toContain(`data-pause="${ui[locale]['effect.pause']}"`);
     expect(pause).toContain(`data-play="${ui[locale]['effect.play']}"`);
     for (const stage of stages) expect(page).toContain(`data-stage="${stage}"`);

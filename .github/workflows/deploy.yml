@@ -78,7 +78,8 @@ jobs:
         if: steps.target.outputs.deploy == 'true'
         run: |
           test -f dist/index.html || { echo "::error::dist/index.html is missing."; exit 1; }
-          found=$(find dist -mindepth 1 \( -name '*.map' -o -name '.*' -o -name node_modules \) -print)
+          # /.well-known/ is the one public folder with a dot (RFC 8615); dotfiles in it still count.
+          found=$(find dist -mindepth 1 \( -name '*.map' -o -name '.*' -o -name node_modules \) ! -path dist/.well-known -print)
           if [ -n "$found" ]; then echo "::error::Source maps or dotfiles in the output:"; echo "$found"; exit 1; fi
 
       - name: Deploy

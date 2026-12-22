@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // Builds the site once and checks the files every locale and the host must have.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -44,6 +44,14 @@ describe('build', () => {
   it('ships the headers file with a Content Security Policy for every path', () => {
     const headers = readFileSync(join(outDir, '_headers'), 'utf8');
     expect(headers).toMatch(/^\/\*\n\s+Content-Security-Policy: default-src 'self'/m);
+  });
+
+  it('holds nothing the deploy refuses: source maps, dotfiles, dependencies', () => {
+    // The same rule as in .github/workflows/deploy.yml, which runs only after a merge.
+    const refused = readdirSync(outDir, { recursive: true, encoding: 'utf8' }).filter(
+      (path) => path !== '.well-known' && /(^|\/)(\.[^/]*|node_modules|[^/]*\.map)$/.test(path),
+    );
+    expect(refused).toEqual([]);
   });
 
   it('ships the CV at the address the previous site used', () => {

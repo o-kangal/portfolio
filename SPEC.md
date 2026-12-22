@@ -22,7 +22,7 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
   - Home page: introduction, featured and other projects, experience, skills, education and languages, contact.
   - A page per project and per article, with index pages for both; RSS feeds for articles in each language.
   - English at `/`, Turkish at `/tr/`, with the same structure in both.
-  - The "code → pixels → vivid" visual identity: a scroll-driven effect in which the page compiles from its own source, a code ↔ image slider, project visuals that resolve from code to pixels to the real screenshot, and one or two playful touches.
+  - The "code → pixels → vivid" visual identity: a scroll-driven effect in which the page compiles from its own source, project visuals that resolve from code to pixels to the real screenshot, and one or two playful touches.
   - Downloadable CV in English and Turkish (generated from the site's content if the trial in TASKS.md is approved, else hand-made).
   - Agent surfaces: markdown versions of every page, discovery files (`robots.txt`, sitemap, `/.well-known/` catalogs), Link headers, WebMCP tools in the page and a read-only MCP endpoint.
   - Cookieless visitor statistics with Cloudflare Web Analytics.

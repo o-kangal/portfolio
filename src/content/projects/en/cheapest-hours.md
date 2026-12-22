@@ -7,6 +7,10 @@ stack: [TypeScript, Vite, Cloudflare Pages Functions, Workers KV, SVG]
 links:
   site: https://cheapest-hours.pages.dev
   repo: https://github.com/o-kangal/cheapest-hours
+image:
+  src: ../../../assets/projects/cheapest-hours.png
+  alt: 'A bar chart of hourly electricity prices with the cheapest three-hour window highlighted in green.'
+logo: ../../../assets/projects/cheapest-hours-logo.svg
 order: 3
 ---
 

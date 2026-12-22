@@ -23,6 +23,8 @@
 4. **CV PDF (before Task 17):** generated from content, or hand-made? Decided after the trial in Task 15.
 5. **Where the compile effect shows (Task 8):** ✅ Resolved 2026-12-21: behind the whole home page, while every section sits on an opaque paper card; the effect shows in the margins, between sections and around the introduction. Why: the draft's full-page effect made text hard to read at the pixel stage, and SPEC §4.8 (AGENTS.md invariant 6) keeps text on opaque surfaces. The owner may revisit it after seeing it live.
 6. **A hub layout for the home page (before a new task after Task 9):** the owner proposed a more dynamic home page: the introduction as a central card, cards for each area branching from it, and a click opening an area as a full panel that compiles into view. Agreed direction (2026-12-21): progressive enhancement over today's linear page, which stays the HTML for no-JS, reduced motion and agents (AGENTS.md invariants 2, 3 and 5); on a desktop, a script turns it into the hub, each panel being the section itself, with its URL hash, the back button and Esc closing it; the background effect follows the opened panel instead of the scroll. Still open: whether phones keep the linear page, and whether the hub offers a "show everything" link back to it. A rough local prototype comes first; the owner decides after trying it, and the task is then added here.
+7. **The interactive pieces (Task 9):** ✅ Resolved 2026-12-22: there is no slider: a project page's screenshot resolves in one sweep from left to right when it comes into view, and the featured project's card in the same sweep on its first hover or focus and then stays; the other cards resolve while they are hovered or focused, and all of them once in view where nothing can hover. The playful touch is a small code block whose values steer the background effect, in a panel that the effect's bar opens, so the introduction stays calm. Screenshots come from the projects' repositories (AnkyLock, Cheapest Hours) and their live sites (BombTogether, Tents & Trees); RepoLens and dev-kit keep their pixel mark until they have one. Why: the screenshots stay in the HTML and the scripts only cover them (AGENTS.md invariant 3). The owner chose the sweep and the panel after trying a slider and the block in the introduction, which felt crowded.
+8. **Showing that the page compiles from its own code (before a new task after Task 9):** visitors can't tell that the code in the effects is the page's own HTML. Agreed direction (2026-12-22): the words a person can read stand out in the code that covers a section; after the opening, a small dismissible note above the effect's bar says so once and offers to show it again; showing it again turns the page back into its code and recompiles it, and stays available in the effect's settings. For technical visitors, a console message and an HTML comment. Without motion, neither the note nor the replay appears. Tried locally first, as its own task and pull request.
 
 ---
 
@@ -235,16 +237,16 @@ pnpm run test && pnpm run build
 
 ### Task 9: Interactive Pieces
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** Frontend/Effects
 - **Human Step:** The owner provides real screenshots or visuals of the projects and reviews the result.
 - **Entry Points:** `/`, `/tr/`, project pages
 - **Read-Only Context Files:** `SPEC.md` §1, §4.7–4.8, the ChatGPT and Gemini drafts
 - **Target Files (Create/Modify):**
-  - `src/effects/slider/**`, `src/effects/resolve/**`, `src/components/projects/**`, `src/assets/projects/**`
+  - `src/effects/resolve/**`, `src/components/projects/**`, `src/assets/projects/**`
   - `src/content.schemas.ts` (an optional `logo` for projects), `src/content/projects/**`
 - **Step-by-Step Instructions:**
-  1. A code ↔ image slider the visitor controls, keyboard accessible.
+  1. A screenshot on each project page that goes from code to image in one sweep when it comes into view (it replaced a slider, Open Decision 7).
   2. Project visuals that resolve from code to pixels to the real screenshot on hover and focus.
   3. Each project shows its logo on its card and its page where it has one (today AnkyLock, Cheapest Hours and Tents & Trees, from their repositories); the others get a small pixel mark generated from the project's name, always the same for the same name, replaced once a real logo exists.
   4. One playful touch chosen with the owner (for example a small code block whose values steer the effect).

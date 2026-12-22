@@ -13,7 +13,7 @@ export const fragmentShader = `
 precision highp float;
 uniform vec2 uRes;
 uniform vec2 uPointer;
-uniform float uTime, uProgress, uLens, uScale, uScroll, uCodeHeight, uCell;
+uniform float uTime, uProgress, uLens, uScale, uScroll, uCodeHeight, uCell, uWaves;
 uniform vec3 uPaper;
 uniform vec3 uRamp[6];
 uniform vec4 uRipple[${ripple.max}];
@@ -56,7 +56,8 @@ vec3 rings(vec2 p) {
     float k = exp(-d * d) * fade * fade * r.w;
     sum += vec3(k, away / dist * k);
   }
-  return vec3(min(sum.x, 1.0), sum.yz);
+  // The visitor sets how strong they are (1 by default).
+  return vec3(min(sum.x, 1.0), sum.yz) * uWaves;
 }
 // Progress here: the scroll position, lifted a little near the pointer (a small, soft lens) and
 // where a ring passes, so the rings compile the code and pixels they cross.

@@ -9,6 +9,10 @@ links:
   site: https://ankylock.com
   repo: https://github.com/o-kangal/AnkyLock
   release: https://ankylock.com/download/
+image:
+  src: ../../../assets/projects/ankylock.png
+  alt: 'AnkyLock çalışma alanı, koyu temada: solda klasörler, düzenleyicide Launch plan adlı bir Markdown notu.'
+logo: ../../../assets/projects/ankylock-logo.svg
 order: 1
 ---
 

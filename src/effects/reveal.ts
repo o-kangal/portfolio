@@ -4,6 +4,7 @@
 // visible without this script, and with reduced motion nothing moves. The layer is opaque, so
 // text never meets the background effect (SPEC §4.8), and it is removed when it is done.
 import { rampColours } from './compile/progress';
+import { introductionTurn } from './opening';
 
 /** What compiles into view: every section of a page. */
 export const revealTargets = 'main > section';
@@ -136,6 +137,9 @@ export function startReveal(root: Document): void {
   if (still || !('IntersectionObserver' in window)) return;
   const palette = colours();
   const waiting = new Map<Element, () => void>();
+  // On the home page the background opens first and the introduction follows (./opening.ts).
+  const introduction = root.querySelector('[data-compile]') && root.querySelector(revealTargets);
+  const turn = introduction ? introductionTurn() : undefined;
 
   const compile = (section: Element): void => {
     const run = waiting.get(section);
@@ -143,7 +147,8 @@ export function startReveal(root: Document): void {
     waiting.delete(section);
     inPlace.unobserve(section);
     whole.unobserve(section);
-    run();
+    if (turn && section === introduction) void turn.then(run);
+    else run();
   };
   const inPlace = new IntersectionObserver(
     (entries) => {

@@ -1,0 +1,30 @@
+---
+// A project's screenshot. Without JavaScript it is just the image. With it, the image is drawn as
+// code, then pixels, then itself (TASKS.md Task 9): while its card is hovered or focused, or in
+// one sweep from left to right, on the card's first hover or focus or as soon as it is in view.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  image: NonNullable<CollectionEntry<'projects'>['data']['image']>;
+  mode: 'hover' | 'sweep' | 'sweep-in-view';
+}
+
+const { image, mode } = Astro.props;
+const large = mode === 'sweep-in-view';
+---
+
+<div class="project-visual" data-visual={mode}>
+  <Image
+    src={image.src}
+    alt={image.alt}
+    widths={large ? [480, 960, 1440] : [480, 960]}
+    sizes={large ? '(min-width: 48rem) 44rem, 92vw' : '(min-width: 48rem) 26rem, 90vw'}
+  />
+  <canvas aria-hidden="true" hidden></canvas>
+</div>
+
+<script>
+  import { startResolve } from '../../effects/resolve';
+  startResolve(document);
+</script>

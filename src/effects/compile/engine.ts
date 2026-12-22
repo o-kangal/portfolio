@@ -1,6 +1,6 @@
 // Draws the compile effect on a canvas with WebGL. It owns no DOM besides its canvas: the page
 // tells it the target progress, the pointer and whether to run (src/effects/compile/index.ts).
-import { approach, cellSize, Quality, rgb, Ripples } from './progress';
+import { approach, cellSize, defaultTuned, Quality, rgb, Ripples, type Tuned } from './progress';
 import { fragmentShader, vertexShader } from './shader';
 
 export interface Palette {
@@ -21,6 +21,7 @@ const uniforms = [
   'uScroll',
   'uCodeHeight',
   'uCell',
+  'uWaves',
   'uRipple',
   'uPaper',
   'uRamp',
@@ -31,6 +32,8 @@ export class CompileEngine {
   /** Where the effect is heading, and the page's way to recompute it every frame. */
   target = 0;
   aim: (() => number) | undefined;
+  /** What the visitor changed in the code block on the page. */
+  tuned: Tuned = defaultTuned();
   private progress = 0;
   private pointer = { x: -1e4, y: -1e4, lens: 0, lensTarget: 0 };
   private time = 0;
@@ -174,7 +177,7 @@ export class CompileEngine {
     const frame = (now: number): void => {
       const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
       this.last = now;
-      this.time += dt;
+      this.time += dt * this.tuned.speed;
       if (this.aim) this.target = this.aim();
       this.progress = approach(this.progress, this.target, dt);
       this.pointer.lens = approach(this.pointer.lens, this.pointer.lensTarget, dt, 4);
@@ -197,7 +200,7 @@ export class CompileEngine {
   private render(): void {
     const gl = this.gl;
     const scale = this.quality.scale;
-    const cell = cellSize(this.progress);
+    const cell = cellSize(this.progress, this.tuned.pixelSize);
     gl.uniform2f(this.at.uRes, this.canvas.width, this.canvas.height);
     gl.uniform2f(this.at.uPointer, this.pointer.x * scale, this.pointer.y * scale);
     gl.uniform1f(this.at.uTime, this.time);
@@ -207,6 +210,7 @@ export class CompileEngine {
     gl.uniform1f(this.at.uScroll, (this.time * 14 + window.scrollY * 0.35) * scale);
     gl.uniform1f(this.at.uCodeHeight, this.codeHeight);
     gl.uniform1f(this.at.uCell, cell * scale);
+    gl.uniform1f(this.at.uWaves, this.tuned.waves);
     gl.uniform4fv(this.at.uRipple, this.ripples.slots(this.time, scale));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

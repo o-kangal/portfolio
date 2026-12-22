@@ -1,8 +1,11 @@
 ---
-// A project in a list: title linking to its page, summary, status and stack, links.
+// A project in a list: its visual, mark and title linking to its page, summary, status and
+// stack, links.
 import type { CollectionEntry } from 'astro:content';
 
 import ProjectLinks from './ProjectLinks.astro';
+import ProjectMark from './projects/ProjectMark.astro';
+import ProjectVisual from './projects/ProjectVisual.astro';
 import type { Locale } from '../i18n/locales';
 import { localizePath } from '../i18n/routes';
 import { t } from '../i18n/ui';
@@ -16,16 +19,24 @@ interface Props {
 }
 
 const { locale, project, heading: Heading } = Astro.props;
-const { title, summary, status, year, stack, links } = project.data;
+const { title, summary, status, year, stack, links, image, featured } = project.data;
 const href = localizePath(`/projects/${slugOf(project)}/`, locale);
 // One string, so formatting the template can't drop the spaces between its parts.
 const meta = `${t(locale, `project.status.${status}`)} · ${String(year)} · ${t(locale, 'project.stack')}: ${stack.join(', ')}`;
 ---
 
 <article class="project-summary">
-  <Heading>
-    <a href={href}>{title}</a>
-  </Heading>
+  {image ? (
+    <ProjectVisual image={image} mode={featured ? 'sweep' : 'hover'} />
+  ) : (
+    <ProjectMark project={project} large />
+  )}
+  <div class="project-title">
+    {image && <ProjectMark project={project} />}
+    <Heading>
+      <a href={href}>{title}</a>
+    </Heading>
+  </div>
   <p>{summary}</p>
   <p class="project-meta">{meta}</p>
   <ProjectLinks locale={locale} links={links} />

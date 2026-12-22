@@ -1,7 +1,8 @@
 ---
 // The compile effect behind the home page (TASKS.md Task 8, Open Decision 5): a canvas and a small
-// render-pipeline HUD with a pause control. Both stay hidden until the script starts the effect,
+// render-pipeline HUD with a pause control and a panel of settings. Both stay hidden until the script starts the effect,
 // so without JavaScript, WebGL or motion the page is exactly the same, only calmer.
+import EffectTuner from './EffectTuner.astro';
 import { stages } from '../../effects/compile/progress';
 import type { Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
@@ -36,6 +37,10 @@ const { locale } = Astro.props;
     >
       {t(locale, 'effect.pause')}
     </button>
+    <button type="button" aria-expanded="false" aria-controls="effect-tuner" data-compile-settings>
+      {t(locale, 'tuner.open')}
+    </button>
+    <EffectTuner locale={locale} />
   </div>
 </div>
 
@@ -45,9 +50,9 @@ const { locale } = Astro.props;
 
   const root = document.querySelector<HTMLElement>('[data-compile]');
   if (root) {
-    // After the text: the effect waits for an idle moment, so it never delays reading.
+    // The effect waits for an idle moment, but not for long: the introduction follows it.
     const start = () => startCompileEffect(root);
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 500 });
     else setTimeout(start, 300);
     // A slow scroll that stops near a section settles onto it; a fast one goes straight through.
     startSettle(document, 'main > section');

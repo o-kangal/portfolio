@@ -1,0 +1,38 @@
+---
+// A project's logo or, until it has one, a pixel mark drawn from its name. Decoration: the name
+// always stands next to it as text.
+import type { CollectionEntry } from 'astro:content';
+
+import { markSize, pixelMark } from './pixel-mark';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Fills the place of a screenshot the project doesn't have. */
+  large?: boolean;
+}
+
+const { project, large = false } = Astro.props;
+const { title, logo } = project.data;
+---
+
+{logo ? (
+  <img
+    class:list={['project-mark', { 'project-mark-large': large }]}
+    src={logo.src}
+    width="48"
+    height="48"
+    alt=""
+  />
+) : (
+  <svg
+    class:list={['project-mark project-mark-pixels', { 'project-mark-large': large }]}
+    viewBox={`-1 -1 ${markSize + 2} ${markSize + 2}`}
+    width="48"
+    height="48"
+    aria-hidden="true"
+  >
+    {pixelMark(title).map((cell) => (
+      <rect x={cell.x} y={cell.y} width="1" height="1" fill={`var(--effect-${cell.colour})`} />
+    ))}
+  </svg>
+)}

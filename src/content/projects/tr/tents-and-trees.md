@@ -7,6 +7,10 @@ stack: [JavaScript, HTML, CSS]
 links:
   site: https://o-kangal.github.io/tentsAndTrees/
   repo: https://github.com/o-kangal/tentsAndTrees
+image:
+  src: ../../../assets/projects/tents-and-trees.png
+  alt: '10×10 bir Tents & Trees tahtası, kısmen çözülmüş: ağaçlar, çadırlar ve her satır ile sütundaki çadır sayısı.'
+logo: ../../../assets/projects/tents-and-trees-logo.svg
 order: 5
 ---
 

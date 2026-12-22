@@ -9,6 +9,10 @@ links:
   site: https://ankylock.com
   repo: https://github.com/o-kangal/AnkyLock
   release: https://ankylock.com/download/
+image:
+  src: ../../../assets/projects/ankylock.png
+  alt: 'The AnkyLock workspace in its dark theme: folders on the left, a Markdown note called Launch plan open in the editor.'
+logo: ../../../assets/projects/ankylock-logo.svg
 order: 1
 ---
 

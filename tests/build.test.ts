@@ -41,9 +41,58 @@ describe('build', () => {
     });
   }
 
-  it('ships the headers file with a Content Security Policy for every path', () => {
-    const headers = readFileSync(join(outDir, '_headers'), 'utf8');
-    expect(headers).toMatch(/^\/\*\n\s+Content-Security-Policy: default-src 'self'/m);
+  describe('the headers of every response', () => {
+    const block = () =>
+      readFileSync(join(outDir, '_headers'), 'utf8').split('\n/*\n')[1]?.split('\n\n')[0] ?? '';
+    const header = (name: string) => new RegExp(`^ {2}${name}: (.+)$`, 'm').exec(block())?.[1];
+
+    it('allow only what the site serves itself', () => {
+      const policy = new Map(
+        (header('Content-Security-Policy') ?? '').split('; ').map((directive) => {
+          const [name = '', ...values] = directive.split(' ');
+          return [name, values.join(' ')];
+        }),
+      );
+      for (const name of ['default-src', 'base-uri', 'form-action', 'frame-ancestors']) {
+        expect(policy.get(name), name).toBe("'none'");
+      }
+      for (const [name, value] of policy) {
+        if (name.endsWith('-src') && name !== 'default-src') expect(value, name).toBe("'self'");
+      }
+      expect(policy.get('require-trusted-types-for')).toBe("'script'");
+      expect(header('Content-Security-Policy')).not.toMatch(/unsafe|\*|data:|https?:/);
+    });
+
+    it('keep browsers on HTTPS and give nothing away', () => {
+      expect(header('Strict-Transport-Security')).toBe(
+        'max-age=63072000; includeSubDomains; preload',
+      );
+      expect(header('X-Content-Type-Options')).toBe('nosniff');
+      expect(header('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+      expect(header('Cross-Origin-Opener-Policy')).toBe('same-origin');
+      for (const feature of ['camera', 'microphone', 'geolocation', 'payment']) {
+        expect(header('Permissions-Policy')).toContain(`${feature}=()`);
+      }
+    });
+
+    it('let browsers keep the hashed assets, whose names change with their content', () => {
+      expect(readFileSync(join(outDir, '_headers'), 'utf8')).toContain(
+        '/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n',
+      );
+    });
+  });
+
+  it('loads nothing from another site', () => {
+    const files = readdirSync(outDir, { recursive: true, encoding: 'utf8' });
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      const html = readFileSync(join(outDir, file), 'utf8');
+      expect(html.match(/\s(?:src|srcset)="(?:https?:)?\/\/[^"]*"/g), file).toBeNull();
+    }
+    for (const file of files.filter((name) => name.endsWith('.css'))) {
+      expect(readFileSync(join(outDir, file), 'utf8'), file).not.toMatch(
+        /url\(["']?(https?:|\/\/)/,
+      );
+    }
   });
 
   it('holds nothing the deploy refuses: source maps, dotfiles, dependencies', () => {

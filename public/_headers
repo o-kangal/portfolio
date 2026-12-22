@@ -1,11 +1,13 @@
-# Security and cache headers for every response (Cloudflare Pages). A first strict set; Task 14
-# finalizes it (analytics origins, HSTS includeSubDomains and preload for okangal.com).
+# Security and cache headers for every response (Cloudflare Pages). The policy allows only what the
+# site uses: files of its own, and no HTML or script built from text (Trusted Types). Task 16 adds
+# the origins of Cloudflare Web Analytics together with its script.
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
-  Strict-Transport-Security: max-age=63072000
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()
 
 # Astro's hashed build assets never change under the same name.
 /_astro/*

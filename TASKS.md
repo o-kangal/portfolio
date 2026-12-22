@@ -393,15 +393,15 @@ pnpm run test && pnpm run build
 
 ### Task 14: Security Headers & Review
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** Security
 - **Human Step:** None
 - **Entry Points:** every response
 - **Read-Only Context Files:** `SPEC.md` §4.12, §5, `docs/deploy.md` (Headers), `SECURITY.md`
 - **Target Files (Create/Modify):**
-  - `public/_headers`, `public/_redirects`
+  - `public/_headers`
 - **Step-by-Step Instructions:**
-  1. Final CSP (self plus the Cloudflare Web Analytics origins), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`; immutable caching for hashed assets; `www` to apex redirect.
+  1. Final CSP (self; the Cloudflare Web Analytics origins come with Task 16), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`; immutable caching for hashed assets. (`www` to apex moved to Task 17: Pages' `_redirects` can't match a host.)
   2. Review the whole site with the `owasp-security` skill; confirmed findings become fixes or tasks after the owner approves.
 - **Verification:**
 
@@ -454,7 +454,7 @@ pnpm run build && pnpm run test
 
 - **Status:** ⏳ Pending
 - **Type:** Launch
-- **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; turn off and later delete the old project; add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
+- **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; add a Redirect Rule from `www.okangal.com` to `okangal.com` (301, path and query kept); turn off and later delete the old project; add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
 - **Entry Points:** `https://okangal.com`
 - **Read-Only Context Files:** `docs/deploy.md`, `SPEC.md` §1, §5
 - **Target Files (Create/Modify):**

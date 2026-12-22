@@ -32,9 +32,43 @@ export function cellState(progress: number, start: number): CellState {
   return { stage: 'pixel', alpha: phase < 0.5 ? 1 : 2 - phase * 2 };
 }
 
+/** One stretch of a section's code: markup, or words a person can read. */
+export interface Run {
+  text: string;
+  readable: boolean;
+}
+
+/** Splits code into its tags and the words between them. */
+export const runsOf = (code: string): Run[] =>
+  (code.match(/<[^>]*>|[^<]+/g) ?? []).map((text) => ({
+    text,
+    readable: !text.startsWith('<') && text.trim() !== '',
+  }));
+
+/** The runs wrapped to lines of `perLine` characters. */
+export function linesOf(runs: Run[], perLine: number): Run[][] {
+  const lines: Run[][] = [[]];
+  let room = perLine;
+  for (const run of runs) {
+    let rest = run.text;
+    while (rest !== '') {
+      if (room === 0) {
+        lines.push([]);
+        room = perLine;
+      }
+      const text = rest.slice(0, room);
+      lines.at(-1)?.push({ text, readable: run.readable });
+      rest = rest.slice(text.length);
+      room -= text.length;
+    }
+  }
+  return lines;
+}
+
 interface Colours {
   paper: string;
   ink: string;
+  words: string;
   ramp: string[];
 }
 
@@ -44,15 +78,22 @@ function colours(): Colours {
   return {
     paper: token('--surface-page'),
     ink: token('--text-muted'),
+    words: token('--accent-text'),
     ramp: rampColours.map((name) => token(`--effect-${name}`)),
   };
 }
 
+/** Runs a layer from one progress to another: 0 is all source, 1 is clear. */
+type Play = (from: number, to: number) => Promise<void>;
+
 /**
- * Covers a section with its own source, waiting; returns what compiles it, or nothing when the
- * browser can't draw the layer (then the section simply shows).
+ * Lays a section's own source over it, clear at first; returns what plays it, or nothing when the
+ * browser can't draw the layer (then the section simply shows). A layer that ends clear is gone.
  */
-function mount(section: HTMLElement, palette: Colours): (() => void) | undefined {
+function mount(
+  section: HTMLElement,
+  palette: Colours,
+): { cover: () => void; play: Play } | undefined {
   const width = section.offsetWidth;
   const height = section.offsetHeight;
   const canvas = document.createElement('canvas');
@@ -67,16 +108,23 @@ function mount(section: HTMLElement, palette: Colours): (() => void) | undefined
   const ink = source.getContext('2d');
   if (!context || !ink) return undefined;
 
-  // The source stage: the section's own HTML, wrapped to the width, faint ink on paper.
+  // The source stage: the section's own HTML, wrapped to the width, in faint ink on paper. The
+  // words a person can read stand out, so anyone sees that the code is the page.
   ink.fillStyle = palette.paper;
   ink.fillRect(0, 0, width, height);
   ink.font = '11px "JetBrains Mono Variable", monospace';
-  ink.fillStyle = palette.ink;
-  ink.globalAlpha = 0.55;
-  const perLine = Math.max(1, Math.floor((width - 16) / ink.measureText('m').width));
-  const text = section.outerHTML.replace(/\s+/g, ' ');
-  for (let y = 14, i = 0; y < height; y += 16, i += perLine) {
-    ink.fillText(text.slice(i % text.length, (i % text.length) + perLine), 8, y);
+  const step = ink.measureText('m').width;
+  const perLine = Math.max(1, Math.floor((width - 16) / step));
+  const lines = linesOf(runsOf(section.outerHTML.replace(/\s+/g, ' ')), perLine);
+  for (let y = 14, i = 0; y < height; y += 16, i++) {
+    let x = 8;
+    for (const run of lines[i % lines.length] ?? []) {
+      ink.font = `${run.readable ? '700 ' : ''}11px "JetBrains Mono Variable", monospace`;
+      ink.fillStyle = run.readable ? palette.words : palette.ink;
+      ink.globalAlpha = run.readable ? 1 : 0.4;
+      ink.fillText(run.text, x, y);
+      x += run.text.length * step;
+    }
   }
 
   const size = reveal.cell;
@@ -94,31 +142,61 @@ function mount(section: HTMLElement, palette: Colours): (() => void) | undefined
     };
   });
 
-  context.drawImage(source, 0, 0);
   section.append(canvas);
-  section.classList.add('revealed');
 
-  return () => {
-    const began = performance.now();
-    const frame = (now: number): void => {
-      const progress = Math.min(1, (now - began) / 1000 / reveal.duration);
-      context.clearRect(0, 0, width, height);
-      for (const cell of cells) {
-        const state = cellState(progress, cell.start);
-        if (state.stage === 'source') {
-          context.drawImage(source, cell.x, cell.y, size, size, cell.x, cell.y, size, size);
-        } else if (state.stage === 'pixel') {
-          context.globalAlpha = state.alpha;
-          context.fillStyle = cell.colour;
-          context.fillRect(cell.x, cell.y, size - 1, size - 1);
-          context.globalAlpha = 1;
-        }
+  const draw = (progress: number): void => {
+    context.clearRect(0, 0, width, height);
+    for (const cell of cells) {
+      const state = cellState(progress, cell.start);
+      if (state.stage === 'source') {
+        context.drawImage(source, cell.x, cell.y, size, size, cell.x, cell.y, size, size);
+      } else if (state.stage === 'pixel') {
+        context.globalAlpha = state.alpha;
+        context.fillStyle = cell.colour;
+        context.fillRect(cell.x, cell.y, size - 1, size - 1);
+        context.globalAlpha = 1;
       }
-      if (progress < 1) requestAnimationFrame(frame);
-      else canvas.remove();
-    };
-    requestAnimationFrame(frame);
+    }
   };
+  const play: Play = (from, to) =>
+    new Promise((resolve) => {
+      const began = performance.now();
+      const frame = (now: number): void => {
+        const share = Math.min(1, Math.max(0, now - began) / 1000 / reveal.duration);
+        draw(from + (to - from) * share);
+        if (share < 1) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (to === 1) canvas.remove();
+        resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+  return { cover: () => draw(0), play };
+}
+
+/** How long the code stays up when the page is shown as code again, in seconds. */
+export const codeHold = 2;
+
+/**
+ * Turns the sections on screen back into their code, holds it, and compiles them again. Sections
+ * that still wait to compile are code already and are left alone.
+ */
+export async function showCode(root: Document): Promise<void> {
+  const palette = colours();
+  const layers = [...root.querySelectorAll<HTMLElement>(revealTargets)]
+    .filter((section) => {
+      const box = section.getBoundingClientRect();
+      return box.bottom > 0 && box.top < innerHeight && !section.querySelector('.reveal-layer');
+    })
+    .map((section) => mount(section, palette))
+    .filter((layer) => layer !== undefined);
+  await Promise.all(layers.map((layer) => layer.play(1, 0)));
+  await new Promise((resolve) => {
+    setTimeout(resolve, codeHold * 1000);
+  });
+  await Promise.all(layers.map((layer) => layer.play(0, 1)));
 }
 
 /**
@@ -170,12 +248,11 @@ export function startReveal(root: Document): void {
         if (!entry.isIntersecting) continue;
         const section = entry.target as HTMLElement;
         cover.unobserve(section);
-        const run = mount(section, palette);
-        if (!run) {
-          section.classList.add('revealed');
-          continue;
-        }
-        waiting.set(section, run);
+        const layer = mount(section, palette);
+        layer?.cover();
+        section.classList.add('revealed');
+        if (!layer) continue;
+        waiting.set(section, () => void layer.play(0, 1));
         inPlace.observe(section);
         whole.observe(section);
       }

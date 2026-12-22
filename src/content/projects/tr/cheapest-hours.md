@@ -7,6 +7,10 @@ stack: [TypeScript, Vite, Cloudflare Pages Functions, Workers KV, SVG]
 links:
   site: https://cheapest-hours.pages.dev
   repo: https://github.com/o-kangal/cheapest-hours
+image:
+  src: ../../../assets/projects/cheapest-hours.png
+  alt: 'Saatlik elektrik fiyatlarının çubuk grafiği; en ucuz üç saatlik aralık yeşille vurgulanmış.'
+logo: ../../../assets/projects/cheapest-hours-logo.svg
 order: 3
 ---
 

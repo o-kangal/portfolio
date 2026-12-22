@@ -7,6 +7,9 @@ stack: [JavaScript, Canvas, Web Audio, WebRTC, PeerJS, Cloudflare Pages]
 links:
   site: https://bombtogether.com
   repo: https://github.com/o-kangal/bombtogether
+image:
+  src: ../../../assets/projects/bombtogether.png
+  alt: 'A BombTogether stage seen from above: a maze of walls and crates, the player next to a lit bomb, three enemies.'
 order: 6
 ---
 

@@ -55,7 +55,10 @@ const project = <I extends z.ZodType>(image: () => I) =>
         release: httpsUrl.optional(),
       })
       .default({}),
-    image: image().optional(),
+    /** A real screenshot, and what it shows for those who can't see it. */
+    image: z.strictObject({ src: image(), alt: text }).optional(),
+    /** Without one, the project gets a pixel mark drawn from its name. */
+    logo: image().optional(),
     order: z.int(),
   });
 

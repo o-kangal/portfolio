@@ -7,6 +7,10 @@ stack: [JavaScript, HTML, CSS]
 links:
   site: https://o-kangal.github.io/tentsAndTrees/
   repo: https://github.com/o-kangal/tentsAndTrees
+image:
+  src: ../../../assets/projects/tents-and-trees.png
+  alt: 'A 10×10 Tents & Trees board, partly solved, with trees, tents and the number of tents per row and column.'
+logo: ../../../assets/projects/tents-and-trees-logo.svg
 order: 5
 ---
 

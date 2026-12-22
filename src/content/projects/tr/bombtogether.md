@@ -7,6 +7,9 @@ stack: [JavaScript, Canvas, Web Audio, WebRTC, PeerJS, Cloudflare Pages]
 links:
   site: https://bombtogether.com
   repo: https://github.com/o-kangal/bombtogether
+image:
+  src: ../../../assets/projects/bombtogether.png
+  alt: 'BombTogether bölümü, yukarıdan: duvar ve kutulardan bir labirent, yanan bombanın yanında oyuncu ve üç düşman.'
 order: 6
 ---
 

@@ -16,9 +16,10 @@ export function scrollProgress(scrollY: number, scrollHeight: number, viewport: 
 
 /**
  * The opening move, so something happens before any scroll (TASKS.md Task 8): over the first
- * seconds the source sweeps into pixels and part of the way back, then rests at `rest`.
+ * seconds the source sweeps into pixels and part of the way back, then rests at `rest`. The
+ * introduction's card compiles once it is over, so it stays short.
  */
-export const intro = { duration: 3.2, peak: 0.62, rest: 0.18 } as const;
+export const intro = { duration: 2.4, peak: 0.62, rest: 0.18 } as const;
 
 export function introProgress(seconds: number): number {
   const t = clamp(seconds / intro.duration);
@@ -26,9 +27,15 @@ export function introProgress(seconds: number): number {
   return intro.peak + (intro.rest - intro.peak) * smooth((t - 0.45) / 0.55);
 }
 
-/** The progress the effect aims for: the intro until the visitor scrolls past it. */
-export const targetProgress = (seconds: number, scrolled: number): number =>
-  Math.max(introProgress(seconds), seconds >= intro.duration ? intro.rest : 0, scrolled);
+/**
+ * The progress the effect aims for: the intro until the visitor scrolls past it, then at least
+ * `rest`, which the visitor can change.
+ */
+export const targetProgress = (
+  seconds: number,
+  scrolled: number,
+  rest: number = intro.rest,
+): number => Math.max(seconds >= intro.duration ? rest : introProgress(seconds), scrolled);
 
 /** Moves `current` toward `target` at a speed that doesn't depend on the frame rate. */
 export const approach = (current: number, target: number, dt: number, rate = 6): number =>
@@ -40,9 +47,42 @@ export const approach = (current: number, target: number, dt: number, rate = 6):
  */
 export const cells = { start: 14, end: 2, from: 0.3, to: 0.84 } as const;
 
-export function cellSize(progress: number): number {
+export function cellSize(progress: number, start: number = cells.start): number {
   const t = clamp((progress - cells.from) / (cells.to - cells.from));
-  return Math.max(cells.end, Math.round(cells.start - (cells.start - cells.end) * t));
+  return Math.max(cells.end, Math.round(start - (start - cells.end) * t));
+}
+
+/**
+ * What the visitor can change in the settings of the effect: how far the page is compiled
+ * before any scroll, the size of the first pixels, and the speed and strength of the motion.
+ */
+export const tuning = {
+  compiled: { min: 0, max: 1, step: 0.01, value: intro.rest },
+  pixelSize: { min: 4, max: 40, step: 1, value: cells.start },
+  speed: { min: 0, max: 4, step: 0.1, value: 1 },
+  waves: { min: 0, max: 3, step: 0.1, value: 1 },
+} as const;
+export type TuningName = keyof typeof tuning;
+export type Tuned = Record<TuningName, number>;
+
+export const defaultTuned = (): Tuned => ({
+  compiled: tuning.compiled.value,
+  pixelSize: tuning.pixelSize.value,
+  speed: tuning.speed.value,
+  waves: tuning.waves.value,
+});
+
+/** Where the pixels are large and plain to see. */
+export const pixelStage = 0.42;
+
+/**
+ * The values after one change. The top of the page rests at the source stage, which has no pixels,
+ * so changing their size also compiles the page far enough to show them.
+ */
+export function tunedBy(now: Tuned, name: TuningName, value: number): Tuned {
+  const next = { ...now, [name]: value };
+  if (name === 'pixelSize') next.compiled = Math.max(next.compiled, pixelStage);
+  return next;
 }
 
 /** The stage a progress value shows. */

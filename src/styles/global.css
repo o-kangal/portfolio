@@ -337,6 +337,23 @@ section[aria-labelledby='featured-title'] .project-summary h3 {
   font-size: var(--step-3);
 }
 
+/* Where there is room, its screenshot sits beside the text rather than above it. */
+@media (min-width: 52rem) {
+  section[aria-labelledby='featured-title'] .project-summary {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24rem);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--space-5);
+  }
+
+  section[aria-labelledby='featured-title'] .project-summary > .project-visual {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    margin: 0;
+  }
+}
+
 section[aria-labelledby='projects-title'] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
@@ -371,6 +388,71 @@ section[aria-labelledby='projects-title'] .project-summary {
   padding: 0;
   list-style: none;
   font-weight: 600;
+}
+
+/* A project's logo or pixel mark beside its name. */
+.project-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.project-title > :is(h1, h2, h3) {
+  margin: 0;
+}
+
+.project-mark {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.project-mark-pixels {
+  background: var(--surface-sunken);
+  border: var(--line-width) solid var(--line-strong);
+  shape-rendering: crispEdges;
+}
+
+/* In the place of a screenshot, with its proportions. */
+.project-mark-large {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--space-4);
+  border-width: 1px;
+  border-radius: var(--radius);
+}
+
+main > article .project-links {
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Project visuals (src/effects/resolve) ---------- */
+
+.project-visual {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+main > article .project-visual {
+  margin-block: var(--space-4);
+}
+
+.project-visual img,
+.project-visual canvas {
+  display: block;
+  width: 100%;
+}
+
+.project-visual canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
 }
 
 /* ---------- Experience ---------- */
@@ -810,7 +892,7 @@ html.compile-static body:has(.compile) {
   color: var(--text-on-accent);
 }
 
-.compile-hud button {
+.compile-hud > button {
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-left: var(--line-width) solid var(--line-strong);
@@ -821,13 +903,95 @@ html.compile-static body:has(.compile) {
   cursor: pointer;
 }
 
-.compile-hud button:hover {
+.compile-hud > button:is(:hover, [aria-expanded='true']) {
   background: var(--surface-sunken);
 }
 
-/* On small screens only the current stage and the control stay. */
+/* The code block that steers the effect (Task 9): a panel above the bar. */
+.tuner {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: calc(-1 * var(--line-width));
+  width: min(23rem, 100vw - 2 * var(--space-3));
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-code);
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-strong);
+}
+
+.tuner p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1ch;
+  margin: 0;
+}
+
+.tuner p[aria-hidden] {
+  justify-content: flex-start;
+}
+
+.tuner .tuner-comment {
+  color: var(--code-comment);
+}
+
+.tuner label {
+  display: grid;
+  grid-template-columns: 10ch 1fr 4ch;
+  align-items: center;
+  gap: 1ch;
+  min-height: 2rem;
+  padding-left: 2ch;
+}
+
+.tuner input {
+  width: 100%;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent-text);
+  cursor: ew-resize;
+}
+
+.tuner label .token {
+  text-align: right;
+}
+
+.tuner button {
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tuner button:hover {
+  background: var(--surface-sunken);
+}
+
+/* On small screens only the current stage and the controls stay, closer together. */
 @media (max-width: 40rem) {
+  .compile-hud {
+    left: var(--space-2);
+  }
+
   .compile-hud li:not([aria-current='step']) {
     display: none;
+  }
+
+  .compile-hud li,
+  .compile-hud > button {
+    padding-inline: var(--space-2);
+  }
+
+  .tuner {
+    width: min(23rem, 100vw - 2 * var(--space-2));
   }
 }

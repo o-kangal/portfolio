@@ -1,7 +1,17 @@
 // Starts the compile effect on the home page, after the text is on screen. Nothing on the page
 // depends on it: without WebGL or with reduced motion it stays a calm static background.
+import { backgroundOpened } from '../opening';
 import { CompileEngine, type Palette } from './engine';
-import { modeFor, rampColours, scrollProgress, stageOf, stages, targetProgress } from './progress';
+import {
+  intro,
+  modeFor,
+  rampColours,
+  scrollProgress,
+  stageOf,
+  stages,
+  targetProgress,
+} from './progress';
+import { startTuner } from './tuner';
 
 const pausedKey = 'compile-effect-paused';
 
@@ -34,6 +44,7 @@ export function startCompileEffect(root: HTMLElement): void {
   const gl = reducedMotion ? null : canvas.getContext('webgl', { antialias: false, alpha: false });
   if (modeFor({ reducedMotion, webgl: gl !== null }) === 'static' || !gl) {
     html.classList.add('compile-static');
+    backgroundOpened();
     return;
   }
 
@@ -42,6 +53,7 @@ export function startCompileEffect(root: HTMLElement): void {
     engine = new CompileEngine(canvas, gl, palette(), sourceLines());
   } catch {
     html.classList.add('compile-static');
+    backgroundOpened();
     return;
   }
 
@@ -53,6 +65,7 @@ export function startCompileEffect(root: HTMLElement): void {
     const progress = targetProgress(
       (performance.now() - started) / 1000,
       scrollProgress(window.scrollY, html.scrollHeight, window.innerHeight),
+      engine.tuned.compiled,
     );
     const stage = stageOf(progress);
     if (stage !== shown) {
@@ -122,4 +135,11 @@ export function startCompileEffect(root: HTMLElement): void {
   hud.hidden = false;
   html.classList.add('compile-live');
   run();
+  // The introduction follows the opening; a paused background has none, and a visitor who already
+  // scrolls doesn't have to wait for it.
+  setTimeout(backgroundOpened, paused ? 0 : intro.duration * 1000);
+  addEventListener('scroll', backgroundOpened, { once: true, passive: true });
+  const tuner = hud.querySelector<HTMLElement>('[data-compile-tuner]');
+  const settings = hud.querySelector<HTMLButtonElement>('[data-compile-settings]');
+  if (tuner && settings) startTuner(tuner, settings, engine);
 }

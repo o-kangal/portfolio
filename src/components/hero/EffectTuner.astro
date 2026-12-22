@@ -1,0 +1,51 @@
+---
+// A code block with values the visitor can change; the background effect follows at once. A panel
+// of the effect's bar, hidden until its button opens it. The code is decoration around native range inputs.
+import { tuning, type TuningName } from '../../effects/compile/progress';
+import type { Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const names = Object.keys(tuning) as TuningName[];
+---
+
+<div
+  class="tuner"
+  id="effect-tuner"
+  role="group"
+  aria-label={t(locale, 'tuner.label')}
+  data-compile-tuner
+  hidden
+>
+  <p class="tuner-comment">{`// ${t(locale, 'tuner.hint')}`}</p>
+  <p aria-hidden="true">
+    <span class="token keyword">const</span> <span class="token function">background</span> = {'{'}
+  </p>
+  {names.map((name) => (
+    <label>
+      <span>{name}</span>
+      <input
+        type="range"
+        min={tuning[name].min}
+        max={tuning[name].max}
+        step={tuning[name].step}
+        value={tuning[name].value}
+        aria-label={`${name}, ${t(locale, `tuner.${name}`)}`}
+        data-tune={name}
+      />
+      <span class="token number" aria-hidden="true">
+        {tuning[name].value}
+      </span>
+    </label>
+  ))}
+  <p>
+    <span aria-hidden="true">{'}'}</span>
+    <button type="button" data-tune-reset>
+      {t(locale, 'tuner.reset')}
+    </button>
+  </p>
+</div>

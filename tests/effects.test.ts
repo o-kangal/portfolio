@@ -20,6 +20,7 @@ import {
   stages,
   targetProgress,
 } from '../src/effects/compile/progress';
+import { longestWait } from '../src/effects/opening';
 import { maxTilt, tiltFor } from '../src/effects/tilt';
 import { cellStart, cellState, reveal } from '../src/effects/reveal';
 import { settle, settleTarget, type Gesture } from '../src/effects/settle';
@@ -38,6 +39,10 @@ describe('progress', () => {
     expect(introProgress(intro.duration)).toBeCloseTo(intro.rest, 5);
     expect(introProgress(intro.duration * 10)).toBeCloseTo(intro.rest, 5);
     expect(intro.peak).toBeGreaterThan(intro.rest);
+  });
+
+  it('ends before the introduction would stop waiting for it', () => {
+    expect(longestWait).toBeGreaterThan(intro.duration * 1000 + 500);
   });
 
   it('lets scrolling win over the intro, and never drops below rest after it', () => {

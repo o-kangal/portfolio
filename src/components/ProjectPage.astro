@@ -2,6 +2,8 @@
 import { render, type CollectionEntry } from 'astro:content';
 
 import ProjectLinks from './ProjectLinks.astro';
+import ProjectMark from './projects/ProjectMark.astro';
+import ProjectVisual from './projects/ProjectVisual.astro';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/locales';
 import { localizePath } from '../i18n/routes';
@@ -15,7 +17,7 @@ interface Props {
 
 const { locale, project } = Astro.props;
 const person = (await profile(locale)).data;
-const { title, summary, status, year, stack, links } = project.data;
+const { title, summary, status, year, stack, links, image } = project.data;
 const { Content } = await render(project);
 ---
 
@@ -26,12 +28,16 @@ const { Content } = await render(project);
   path={`/projects/${slugOf(project)}/`}
 >
   <article>
-    <h1>{title}</h1>
+    <div class="project-title">
+      <ProjectMark project={project} />
+      <h1>{title}</h1>
+    </div>
     <p class="summary">{summary}</p>
     <p class="project-meta">
       {t(locale, `project.status.${status}`)} · {year}
     </p>
     <ProjectLinks locale={locale} links={links} />
+    {image && <ProjectVisual image={image} mode="sweep-in-view" />}
     <Content />
     <h2>{t(locale, 'project.stack')}</h2>
     <ul>

@@ -84,5 +84,5 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
 
 ## 6. Open Questions
 
-- **AI training policy:** search and AI-search crawlers are welcome; may the content also be used to train models (`Content-Signal: ai-train=yes|no`, GPTBot/ClaudeBot/Google-Extended rules)? Resolve before the agent-readiness task.
+- **AI training policy:** resolved 2026-12-22: search, AI search and model training are all welcome (TASKS.md Open Decision 3).
 - **CV PDF:** generated from content or hand-made, decided after the trial in TASKS.md.

@@ -70,6 +70,8 @@ const en = {
   'article.feed': 'RSS feed',
   'feed.title': 'Onur Kangal: articles',
   'period.present': 'present',
+  'markdown.page': 'Web page',
+  'markdown.resume': 'CV as data',
   'footer.source': 'Source code of this site',
   // The offer to read a page in this language, shown on another locale's page (SPEC §4.2).
   'suggest.text': 'This page is also available in English.',
@@ -152,6 +154,8 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
     'article.feed': 'RSS beslemesi',
     'feed.title': 'Onur Kangal: makaleler',
     'period.present': 'günümüz',
+    'markdown.page': 'Web sayfası',
+    'markdown.resume': 'Veri olarak CV',
     'footer.source': 'Bu sitenin kaynak kodu',
     'suggest.text': 'Bu sayfanın Türkçesi de var.',
     'suggest.link': 'Türkçe sürüme geç',

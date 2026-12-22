@@ -19,7 +19,7 @@
 
 1. **Deploy before cutover (before Task 3):** ✅ Resolved 2026-12-21: deploy from Task 3 on, and point the `PAGES` list of `scripts/check-live.mjs` at `https://okangal.pages.dev` until Task 17 switches it to `https://okangal.com`. `SITE_URL` in `.dev-kit.json` stays `https://okangal.com`, so canonical URLs never name the preview host. Why: the owner reviews the design and effect tasks on a real URL from a phone, while `okangal.com` keeps serving the previous site; changing one list twice is less churn than re-rendering kit files twice.
 2. **Dark theme (before Task 7):** ✅ Resolved 2026-12-21: light "paper" theme only, in soft warm tones and never pure white, so long pages don't tire the eyes. Components use only the semantic colour tokens in `src/styles/tokens.css`, so a dark theme can be added later as one block that redefines them. Why: the identity is built on paper, and one theme keeps the effects (Task 8) and the contrast checks (AGENTS.md invariant 6) to one palette.
-3. **AI training policy (before Task 12):** search and AI-search crawlers are allowed; may content also be used for training (`Content-Signal: ai-train`, GPTBot / ClaudeBot / Google-Extended rules)?
+3. **AI training policy (Task 12):** ✅ Resolved 2026-12-22: search and AI-search crawlers are allowed, and the content may be used for training, too (`Content-Signal: search=yes, ai-input=yes, ai-train=yes`; training crawlers are allowed by name). Why: the owner wants models to know this site's work, and the signal is only a request that binds nobody.
 4. **CV PDF (before Task 17):** generated from content, or hand-made? Decided after the trial in Task 15.
 5. **Where the compile effect shows (Task 8):** ✅ Resolved 2026-12-21: behind the whole home page, while every section sits on an opaque paper card; the effect shows in the margins, between sections and around the introduction. Why: the draft's full-page effect made text hard to read at the pixel stage, and SPEC §4.8 (AGENTS.md invariant 6) keeps text on opaque surfaces. The owner may revisit it after seeing it live.
 6. **A hub layout for the home page (Task 9c):** ✅ Resolved 2026-12-22: the owner proposed a more dynamic home page: the introduction as a central card, cards for each area branching from it, and a click opening an area as a full panel that compiles into view. Agreed direction (2026-12-21): progressive enhancement over today's linear page, which stays the HTML for no-JS, reduced motion and agents (AGENTS.md invariants 2, 3 and 5); on a desktop, a script turns it into the hub, each panel being the section itself, with its URL hash, the back button and Esc closing it; the background effect follows the opened panel instead of the scroll. Decided after trying a local prototype: phones, small windows and reduced motion keep the linear page; a link in the introduction switches to it on a desktop, and the choice is remembered; every section has its own card (eight), rather than merged ones.
@@ -347,7 +347,7 @@ pnpm run test && pnpm run build && test -f dist/sitemap-index.xml
 
 ### Task 12: Agent Readiness I: Static Surfaces & WebMCP
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-22)
 - **Type:** Feature
 - **Human Step:** Resolve Open Decision 3.
 - **Entry Points:** `/robots.txt`, `/.well-known/ai-catalog.json`, `/.well-known/api-catalog`, `/.well-known/agent-skills/index.json`, the markdown version of every page, the home pages (WebMCP)

@@ -10,3 +10,33 @@
 # Astro's hashed build assets never change under the same name.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Where agents find the machine-readable versions (src/agent).
+/
+  Link: </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/api-catalog>; rel="api-catalog", </resume.json>; rel="describedby"; type="application/json", </index.md>; rel="alternate"; type="text/markdown"
+
+/tr/
+  Link: </.well-known/ai-catalog.json>; rel="ai-catalog", </.well-known/api-catalog>; rel="api-catalog", </tr/resume.json>; rel="describedby"; type="application/json", </tr/index.md>; rel="alternate"; type="text/markdown"
+
+# Agents may read these from any page; the types are the ones their specifications ask for.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/resume.json
+  Access-Control-Allow-Origin: *
+
+/tr/resume.json
+  Access-Control-Allow-Origin: *
+
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+  Access-Control-Allow-Origin: *
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+  Access-Control-Allow-Origin: *
+
+/.well-known/agent-skills/index.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

@@ -23,6 +23,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": [".astro/types.d.ts", "src", "tests", "*.config.ts"],
+  "include": [".astro/types.d.ts", "src", "tests", "*.config.ts", "src/pages/.well-known/**/*"],
   "exclude": ["dist", "tests/fixtures"]
 }

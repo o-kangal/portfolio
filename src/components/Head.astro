@@ -1,5 +1,6 @@
 ---
 // What browsers, search engines and link previews read about a page (TASKS.md Task 11).
+import { aiCatalogPath, markdownPath } from '../agent/paths';
 import { cardSize } from '../og/size';
 import { imageName } from '../og/cards';
 import { languageTags, type Locale } from '../i18n/locales';
@@ -42,6 +43,8 @@ const paper = '#f3efe5';
 {translated ? (
   <>
     <link rel="canonical" href={url} />
+    <link rel="alternate" type="text/markdown" href={markdownPath(here)} />
+    <link rel="ai-catalog" href={aiCatalogPath} />
     {alternates(path).map((v) => (
       <link rel="alternate" hreflang={v.locale} href={new URL(v.path, site).href} />
     ))}

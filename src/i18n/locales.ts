@@ -5,5 +5,8 @@ export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = 'en';
 
+/** The locales with their region, as the Open Graph and the sitemap name them. */
+export const languageTags: Record<Locale, string> = { en: 'en_US', tr: 'tr_TR' };
+
 export const isLocale = (value: string): value is Locale =>
   (locales as readonly string[]).includes(value);

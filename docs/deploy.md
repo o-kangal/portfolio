@@ -30,6 +30,12 @@ Security and cache headers live in a `_headers` file at the top of `dist/` (with
   Cache-Control: public, max-age=31536000, immutable
 ```
 
+This site's own policy (`public/_headers`) is stricter: `default-src 'none'` with one `'self'` per kind of file, and Trusted Types, so a script can't turn text into HTML. A new kind of file, or a third-party origin, needs its directive there; try it in a browser under the built headers, since the dev server doesn't send them.
+
+`preload` lets anyone submit the domain to the browsers' HTTPS-only list, which is slow to undo: every subdomain of okangal.com has to speak HTTPS from then on.
+
+Pages' `_redirects` can't redirect one host to another. `www` goes to the apex with a Redirect Rule in the dashboard (TASKS.md Task 17).
+
 After every deploy, `scripts/check-live.mjs` checks that each page carries the headers the `/*` rule sets, so a `_headers` file that drops out of the build fails the deploy. By hand: `curl -sI https://okangal.com/`.
 
 ## Pitfalls

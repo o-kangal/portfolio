@@ -51,7 +51,8 @@ export function startSettle(root: Document, sections: string): void {
   const done = (): void => {
     if (settling) {
       settling = false;
-    } else {
+    } else if (!root.activeElement?.matches('a:focus-visible, button:focus-visible')) {
+      // The browser scrolled to what the keyboard reached; settling could move it out of sight.
       const target = settleTarget({
         scrollY,
         viewport: innerHeight,

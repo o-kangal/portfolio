@@ -85,7 +85,6 @@ export function startCompileEffect(root: HTMLElement): void {
 
   let paused = localStorage.getItem(pausedKey) === '1';
   const run = (): void => {
-    pause.setAttribute('aria-pressed', String(paused));
     html.classList.toggle('motion-paused', paused);
     document.dispatchEvent(new Event(motionChanged));
     pause.textContent = (paused ? pause.dataset['play'] : pause.dataset['pause']) ?? '';

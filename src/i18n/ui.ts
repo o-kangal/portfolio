@@ -4,6 +4,7 @@ import type { Locale } from './locales';
 const en = {
   'language.name': 'English',
   'nav.label': 'Main',
+  'nav.skip': 'Skip to the content',
   'nav.home': 'Home',
   'nav.projects': 'Projects',
   'nav.contact': 'Contact',
@@ -85,6 +86,7 @@ export const ui: Record<Locale, Record<UiKey, string>> = {
   tr: {
     'language.name': 'Türkçe',
     'nav.label': 'Ana menü',
+    'nav.skip': 'İçeriğe geç',
     'nav.home': 'Ana sayfa',
     'nav.projects': 'Projeler',
     'nav.contact': 'İletişim',

@@ -17,6 +17,8 @@ type Props = HeadProps;
 const { locale, path, translated = true, ...head } = Astro.props;
 const others = alternates(path).filter((v) => v.locale !== locale);
 const home = localizePath('/', locale);
+/** The site token of Cloudflare Web Analytics. It is public: every page shows it. */
+const analytics = JSON.stringify({ token: '6d23fc9c20094adea827f1e72132b167' });
 ---
 
 <html lang={locale}>
@@ -62,6 +64,13 @@ const home = localizePath('/', locale);
     <footer class="site-footer">
       <a href="https://github.com/o-kangal/portfolio">{t(locale, 'footer.source')}</a>
     </footer>
+    {/* Cookieless statistics, the one third-party request (SPEC §4.12); a module is deferred. */}
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={analytics}
+    ></script>
   </body>
 </html>
 

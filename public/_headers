@@ -1,8 +1,8 @@
 # Security and cache headers for every response (Cloudflare Pages). The policy allows only what the
-# site uses: files of its own, and no HTML or script built from text (Trusted Types). Task 16 adds
-# the origins of Cloudflare Web Analytics together with its script.
+# site uses: files of its own, the Cloudflare Web Analytics script and the address it reports to, and
+# no HTML or script built from text (Trusted Types).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -723,6 +723,10 @@ main > article .summary {
   color: var(--text-strong);
 }
 
+.article > header {
+  margin-bottom: var(--space-4);
+}
+
 .article h2 {
   font-size: var(--step-2);
   margin-top: var(--space-6);

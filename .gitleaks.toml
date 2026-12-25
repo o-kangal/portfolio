@@ -6,3 +6,7 @@ useDefault = true
 # [allowlist]
 # description = "..."
 # paths = ['''tests/fixtures/example\.pem$''']
+
+[[allowlists]]
+description = "The site token of Cloudflare Web Analytics: public, every page shows it"
+regexes = ['''^6d23fc9c20094adea827f1e72132b167$''']

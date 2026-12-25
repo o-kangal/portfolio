@@ -13,3 +13,8 @@ overrides:
   # GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff. Its only breaking change is ESM-only, and svgo
   # and css-select load it as ESM.
   css-what: 8.1.0
+  # The same css-select 6 wants domutils 3; 4.1.0 fixes GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr,
+  # GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp. Being
+  # ESM-only is fine as above; 4.0 also dropped isTag, which only the default adapter of css-select
+  # needs, and svgo, its one user here, passes its own.
+  domutils: 4.1.2

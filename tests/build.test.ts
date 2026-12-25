@@ -41,12 +41,15 @@ describe('build', () => {
     });
   }
 
+  /** The one script from another site: Cloudflare Web Analytics (SPEC §4.12). */
+  const beacon = 'https://static.cloudflareinsights.com/beacon.min.js';
+
   describe('the headers of every response', () => {
     const block = () =>
       readFileSync(join(outDir, '_headers'), 'utf8').split('\n/*\n')[1]?.split('\n\n')[0] ?? '';
     const header = (name: string) => new RegExp(`^ {2}${name}: (.+)$`, 'm').exec(block())?.[1];
 
-    it('allow only what the site serves itself', () => {
+    it('allow only what the site serves itself, and Cloudflare Web Analytics', () => {
       const policy = new Map(
         (header('Content-Security-Policy') ?? '').split('; ').map((directive) => {
           const [name = '', ...values] = directive.split(' ');
@@ -56,11 +59,17 @@ describe('build', () => {
       for (const name of ['default-src', 'base-uri', 'form-action', 'frame-ancestors']) {
         expect(policy.get(name), name).toBe("'none'");
       }
+      const analytics = new Map([
+        ['script-src', ` ${beacon}`],
+        ['connect-src', ' https://cloudflareinsights.com/cdn-cgi/rum'],
+      ]);
       for (const [name, value] of policy) {
-        if (name.endsWith('-src') && name !== 'default-src') expect(value, name).toBe("'self'");
+        if (name.endsWith('-src') && name !== 'default-src') {
+          expect(value, name).toBe(`'self'${analytics.get(name) ?? ''}`);
+        }
       }
       expect(policy.get('require-trusted-types-for')).toBe("'script'");
-      expect(header('Content-Security-Policy')).not.toMatch(/unsafe|\*|data:|https?:/);
+      expect(header('Content-Security-Policy')).not.toMatch(/unsafe|\*|data:|http:/);
     });
 
     it('keep browsers on HTTPS and give nothing away', () => {
@@ -82,11 +91,16 @@ describe('build', () => {
     });
   });
 
-  it('loads nothing from another site', () => {
+  it('loads nothing from another site but the Web Analytics script, once a page', () => {
     const files = readdirSync(outDir, { recursive: true, encoding: 'utf8' });
     for (const file of files.filter((name) => name.endsWith('.html'))) {
       const html = readFileSync(join(outDir, file), 'utf8');
-      expect(html.match(/\s(?:src|srcset)="(?:https?:)?\/\/[^"]*"/g), file).toBeNull();
+      expect(html.match(/\s(?:src|srcset)="(?:https?:)?\/\/[^"]*"/g), file).toEqual([
+        ` src="${beacon}"`,
+      ]);
+      const [tag = ''] = /<script[^>]*data-cf-beacon[^>]*>/.exec(html) ?? [];
+      expect(tag, file).toContain('type="module"');
+      expect(tag.replace(/&#34;|&quot;/g, '"'), file).toMatch(/\{"token":"[0-9a-f]{32}"\}/);
     }
     for (const file of files.filter((name) => name.endsWith('.css'))) {
       expect(readFileSync(join(outDir, file), 'utf8'), file).not.toMatch(

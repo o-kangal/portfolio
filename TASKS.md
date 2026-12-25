@@ -433,7 +433,7 @@ pnpm run build && ls dist/*.pdf
 
 ### Task 16: Analytics
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-25)
 - **Type:** Feature
 - **Human Step:** The owner adds the site in Cloudflare Web Analytics and passes on its (public) site token; automatic injection stays off.
 - **Entry Points:** every page

@@ -9,8 +9,17 @@ const closedKey = 'compile-note-closed';
 /** How long after the introduction has compiled the note appears, in milliseconds. */
 const pause = 800;
 
-/** Where the note would lie over the introduction's buttons; the width global.css calls small. */
-const smallScreen = '(max-width: 40rem)';
+/** The width global.css calls small. */
+export const smallScreen = '(max-width: 40rem)';
+/** Too low for the introduction and the note of the linear page. */
+export const lowScreen = '(max-height: 52rem)';
+
+/**
+ * Whether the note would lie over the introduction and its buttons. The hub has room for both: it
+ * places the introduction higher and draws the note as a thin strip.
+ */
+export const coversIntroduction = (hub: boolean, matches: (query: string) => boolean): boolean =>
+  matches(smallScreen) || (!hub && matches(lowScreen));
 
 /** Resolves once the visitor has scrolled past the element. */
 const passed = (element: Element): Promise<void> =>
@@ -60,7 +69,10 @@ export function startNote({ note, replays, close, settings, rewind }: NoteParts)
       setTimeout(resolve, reveal.duration * 1000 + pause);
     });
     const introduction = document.querySelector(revealTargets);
-    if (introduction && matchMedia(smallScreen).matches) await passed(introduction);
+    const hub = document.documentElement.classList.contains('hub-on');
+    if (introduction && coversIntroduction(hub, (query) => matchMedia(query).matches)) {
+      await passed(introduction);
+    }
     note.hidden = false;
   };
   void show();

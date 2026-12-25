@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { coversIntroduction, lowScreen, smallScreen } from '../src/effects/compile/note';
 import { formatCvDate, formatPeriod } from '../src/lib/dates';
 import { dismissKey, prefers, showLanguageSuggestions } from '../src/lib/language-suggestion';
 
@@ -69,5 +70,19 @@ describe('language suggestion', () => {
     const box = fakeBox('tr');
     showLanguageSuggestions(rootWith(box), ['en-GB'], memoryStore());
     expect(box.hidden).toBe(true);
+  });
+});
+
+describe('the note about the code', () => {
+  const on =
+    (...screen: string[]) =>
+    (query: string) =>
+      screen.includes(query);
+
+  it('waits behind the introduction on a small screen, and on a low one without the hub', () => {
+    expect(coversIntroduction(false, on(smallScreen))).toBe(true);
+    expect(coversIntroduction(false, on(lowScreen))).toBe(true);
+    expect(coversIntroduction(true, on(lowScreen))).toBe(false);
+    expect(coversIntroduction(false, on())).toBe(false);
   });
 });

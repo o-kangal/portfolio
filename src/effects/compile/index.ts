@@ -43,7 +43,15 @@ export function startCompileEffect(root: HTMLElement): void {
   const html = document.documentElement;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = reducedMotion ? null : canvas.getContext('webgl', { antialias: false, alpha: false });
+  // A browser that would draw WebGL on the processor gets the static background: it manages a few
+  // frames a second there and holds up the page.
+  const gl = reducedMotion
+    ? null
+    : canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        failIfMajorPerformanceCaveat: true,
+      });
   if (modeFor({ reducedMotion, webgl: gl !== null }) === 'static' || !gl) {
     html.classList.add('compile-static');
     backgroundOpened();

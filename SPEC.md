@@ -23,7 +23,7 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
   - A page per project and per article, with index pages for both; RSS feeds for articles in each language.
   - English at `/`, Turkish at `/tr/`, with the same structure in both.
   - The "code → pixels → vivid" visual identity: a scroll-driven effect in which the page compiles from its own source, project visuals that resolve from code to pixels to the real screenshot, and one or two playful touches.
-  - Downloadable CV in English and Turkish (generated from the site's content if the trial in TASKS.md is approved, else hand-made).
+  - Downloadable CV in English and Turkish (hand-made; both languages offer the English one until the Turkish one exists).
   - Agent surfaces: markdown versions of every page, discovery files (`robots.txt`, sitemap, `/.well-known/` catalogs), Link headers, WebMCP tools in the page and a read-only MCP endpoint.
   - Cookieless visitor statistics with Cloudflare Web Analytics.
 - **Out of scope (for now):** a backend, database or CMS; accounts and sign-in; comments, newsletters and contact forms; anything sold or paid; Cloudflare features that cost money.
@@ -61,7 +61,7 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
 
 1. Every page exists in English (`/…`) and Turkish (`/tr/…`) with the same structure and the same content, and each links to its counterpart (visible language switch and `hreflang`). Articles too: a build without both translations of an article fails.
 2. Language is never switched automatically. The Turkish suggestion appears only on English pages, only when the browser's preferred language is Turkish, and stays hidden on that device once dismissed.
-3. All content (profile, experience, projects, skills, articles) lives in typed content collections. Pages, markdown versions, MCP answers, machine-readable catalogs and the CV PDF are all generated from that one source.
+3. All content (profile, experience, projects, skills, articles) lives in typed content collections. Pages, markdown versions, MCP answers and machine-readable catalogs are all generated from that one source. The CV PDFs are made by hand (TASKS.md Open Decision 4).
 4. Content is never invented: every claim traces back to Onur's CV or to an answer Onur gave.
 5. The phone number appears only in the CV PDF, never in pages, markdown, JSON or MCP responses. Email, LinkedIn and GitHub are the public contact channels.
 6. Every page is complete and navigable without JavaScript. Effects and interactive pieces are enhancements on top.
@@ -85,4 +85,4 @@ Onur Kangal's bilingual (EN/TR) personal site: a hub for projects, work and arti
 ## 6. Open Questions
 
 - **AI training policy:** resolved 2026-12-22: search, AI search and model training are all welcome (TASKS.md Open Decision 3).
-- **CV PDF:** generated from content or hand-made, decided after the trial in TASKS.md.
+- **CV PDF:** resolved 2026-12-25: hand-made (TASKS.md Open Decision 4).

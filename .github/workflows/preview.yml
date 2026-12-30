@@ -1,0 +1,51 @@
+# Publishes the `design` branch to https://test.okangal.com, to try design ideas on a real address.
+# It is a preview deployment of the Pages project: the live site only changes through deploy.yml.
+# Setup: "Trying a design on test.okangal.com" in docs/deploy.md.
+name: Design preview
+
+on:
+  push:
+    branches: [design]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Publish to test.okangal.com
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Dependabot doesn't change this: keep it in step with ci.yml.
+          node-version: 26
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+
+      # The preview mode leaves the statistics out (src/layouts/Base.astro).
+      - name: Build without statistics
+        run: |
+          pnpm run build --mode preview
+          if grep -rl data-cf-beacon dist --include='*.html'; then echo "::error::The preview would count visits."; exit 1; fi
+
+      - name: Keep it out of search engines
+        run: |
+          sed -i 's#^/\*$#/*\n  X-Robots-Tag: noindex#' dist/_headers
+          grep -A1 -x '/\*' dist/_headers | grep -q 'X-Robots-Tag: noindex'
+
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        # Keep the version in step with deploy.yml. `--branch=design` makes it a preview.
+        run: npx --yes wrangler@4.170.0 pages deploy dist --project-name=okangal --branch=design --commit-hash="$GITHUB_SHA" --commit-dirty=false

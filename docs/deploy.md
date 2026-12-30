@@ -38,6 +38,17 @@ Pages' `_redirects` can't redirect one host to another. `www` goes to the apex w
 
 After every deploy, `scripts/check-live.mjs` checks that each page carries the headers the `/*` rule sets, so a `_headers` file that drops out of the build fails the deploy. By hand: `curl -sI https://okangal.com/`.
 
+## Trying a design on test.okangal.com
+
+Big design ideas are tried on the `design` branch: every push to it publishes the branch to https://test.okangal.com (`.github/workflows/preview.yml`) and leaves the live site alone. The address is public but kept out of search engines (`X-Robots-Tag: noindex`), and its visits aren't counted. The checks of CI don't run there; they run on the pull request that brings a design to `main`.
+
+One-time setup, after the first push to `design` has been published:
+
+1. Pages → `okangal` → Custom domains: add `test.okangal.com`.
+2. DNS → Records: change the target of the `test` record from `okangal.pages.dev` to `design.okangal.pages.dev`. It has to stay proxied: otherwise it shows the live site ([Cloudflare's guide](https://developers.cloudflare.com/pages/how-to/custom-branch-aliases/)).
+
+To start the next idea from the live site, merge `main` into `design` and put back what the last idea changed; never force-push.
+
 ## Cloudflare settings of the zone
 
 Set by hand in the dashboard for okangal.com:

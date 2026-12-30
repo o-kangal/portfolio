@@ -81,6 +81,10 @@ describe.each(locales)('%s articles', (locale) => {
         const src = /\ssrc="([^"]+)"/.exec(image)?.[1] ?? '';
         expect(src.startsWith('/'), src).toBe(true);
         expect(existsSync(join(outDir, src)), src).toBe(true);
+        const srcset = /\ssrcset="([^"]+)"/.exec(image)?.[1]?.split(',') ?? [];
+        for (const file of srcset.map((entry) => entry.trim().split(' ')[0] ?? '')) {
+          expect(existsSync(join(outDir, file)), file).toBe(true);
+        }
       }
     }
   });

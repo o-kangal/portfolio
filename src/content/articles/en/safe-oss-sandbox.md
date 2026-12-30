@@ -9,7 +9,7 @@ license:
 source: https://github.com/o-kangal/safe-oss-sandbox
 ---
 
-<img src="/articles/safe-oss-sandbox/docker-sandbox.gif" alt="Try Any Tool Without Risk: a Docker sandbox in 9 steps" width="1080" height="1350" />
+<img src="/articles/safe-oss-sandbox/docker-sandbox.webp" srcset="/articles/safe-oss-sandbox/docker-sandbox-760.webp 760w, /articles/safe-oss-sandbox/docker-sandbox.webp 1080w" sizes="(max-width: 51.5rem) calc(100vw - 3rem), 48.5rem" alt="Try Any Tool Without Risk: a Docker sandbox in 9 steps" width="1080" height="1350" fetchpriority="high" />
 
 Read the story behind this guide on [LinkedIn](https://www.linkedin.com/pulse/open-source-isnt-trust-signal-anymore-how-i-try-new-tools-onur-kangal-vldlf).
 

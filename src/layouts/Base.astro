@@ -64,13 +64,18 @@ const analytics = JSON.stringify({ token: '6d23fc9c20094adea827f1e72132b167' });
     <footer class="site-footer">
       <a href="https://github.com/o-kangal/portfolio">{t(locale, 'footer.source')}</a>
     </footer>
-    {/* Cookieless statistics, the one third-party request (SPEC §4.12); a module is deferred. */}
-    <script
-      is:inline
-      type="module"
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon={analytics}
-    ></script>
+    {
+      /* Cookieless statistics, the one third-party request (SPEC §4.12); a module is deferred.
+      The design preview (.github/workflows/preview.yml) doesn't count its visits. */
+      import.meta.env.MODE !== 'preview' && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={analytics}
+        />
+      )
+    }
   </body>
 </html>
 

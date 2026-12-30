@@ -34,9 +34,18 @@ This site's own policy (`public/_headers`) is stricter: `default-src 'none'` wit
 
 `preload` lets anyone submit the domain to the browsers' HTTPS-only list, which is slow to undo: every subdomain of okangal.com has to speak HTTPS from then on.
 
-Pages' `_redirects` can't redirect one host to another. `www` goes to the apex with a Redirect Rule in the dashboard (TASKS.md Task 17).
+Pages' `_redirects` can't redirect one host to another. `www` goes to the apex with a Redirect Rule in the dashboard (see "Cloudflare settings of the zone").
 
 After every deploy, `scripts/check-live.mjs` checks that each page carries the headers the `/*` rule sets, so a `_headers` file that drops out of the build fails the deploy. By hand: `curl -sI https://okangal.com/`.
+
+## Cloudflare settings of the zone
+
+Set by hand in the dashboard for okangal.com:
+
+- **Email Address Obfuscation: off** (Security → Settings). It replaces the e-mail address with a script, so visitors without JavaScript and agents can't read it, and the live check fails.
+- **Bot fight mode: off** (Security → Settings). It answers requests from data centres with a 403: the live check in CI, and possibly the agents this site is made for. The Free plan can't exempt anyone from it. Cloudflare's managed rules stay on.
+- **Redirect Rule `www to apex`:** `http*://www.okangal.com/*` to `https://okangal.com/${2}`, 301, query string kept. It needs the proxied `www` record (CNAME to `okangal.com`).
+- **DNS records that look unused but aren't:** the SVCB record `_index._agents` (`1 okangal.com. alpn="h2,h3"`) tells agents where the catalog is (DNS-AID), and the TXT record `google-site-verification` keeps Google Search Console verified.
 
 ## Pitfalls
 

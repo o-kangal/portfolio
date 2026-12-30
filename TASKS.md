@@ -452,7 +452,7 @@ pnpm run build && pnpm run test
 
 ### Task 17: Cutover & Launch Checks
 
-- **Status:** ⏳ Pending
+- **Status:** ✅ Completed (2026-12-30)
 - **Type:** Launch
 - **Human Step:** Move `okangal.com` and `www` from the Pages project `portfolio` to `okangal`; add a Redirect Rule from `www.okangal.com` to `okangal.com` (301, path and query kept); turn off and later delete the old project; add the DNS-AID records; archive `o-kangal/portfolio-legacy`; add the site to Google Search Console and submit the sitemap; update LinkedIn and the CV.
 - **Entry Points:** `https://okangal.com`
@@ -463,6 +463,14 @@ pnpm run build && pnpm run test
   1. Switch the `PAGES` URLs in `scripts/check-live.mjs` from `okangal.pages.dev` to `okangal.com` (Open Decision 1), deploy, and confirm the live check passes on `okangal.com`.
   2. isitagentready.com: every scored check passes. Lighthouse on mobile and desktop, Rich Results Test, LinkedIn Post Inspector; record the results here with dates.
   3. Confirm AnkyLock's footer link to okangal.com still lands well.
+- **Results (2026-12-30):**
+  - isitagentready.com: 100, level 5, every scored check passes (92 on `okangal.pages.dev` before).
+  - PageSpeed Insights, performance on mobile / desktop: home page 99 / 100, AnkyLock's project page 100 / 100, the sandbox article 98 / 100. Every other category is 100. The first run gave the home page 63 / 77, because PageSpeed draws WebGL on the processor; such browsers now get the static background. The article had 91 on mobile until its GIF became a WebP.
+  - Rich Results Test: the article is valid. Its one warning, a publication date without a time, stays: the time isn't known.
+  - LinkedIn: both home pages show their own title and share image. Post Inspector enlarges a small copy of the English image, but a post shows it sharp.
+  - AnkyLock's footer link opens the new site without a redirect.
+  - Google Search Console: the domain is verified with a TXT record and the sitemap was read.
+  - Still to do: delete the old Pages project `portfolio`, kept for a few days as a way back. It has no domain any more.
 - **Verification:**
 
 ```bash

@@ -1,0 +1,379 @@
+---
+// The opening scene as part of the page itself: it shows and moves before any script has come.
+import type { Locale } from '../../i18n/locales';
+import {
+  drawCloud,
+  drawLeaper,
+  drawSign,
+  drawSleeper,
+  drawTag,
+  signSize,
+  tags,
+  type Tag,
+} from '../../effects/machine/sign';
+import { record } from '../../effects/machine/svg';
+
+interface Props {
+  locale: Locale;
+  name: string;
+  title: string;
+  cv: string;
+  cvLabel: string;
+  /** What a screen reader adds to links that open beside this page. */
+  newTab: string;
+  email: string;
+  github: string;
+  linkedin: string;
+}
+const { locale, name, title, cv, cvLabel, newTab, email, github, linkedin } = Astro.props;
+/** What hangs from the sign, from left to right. */
+const labels: { kind: Tag; href: string; label: string }[] = [
+  { kind: 'mail', href: `mailto:${email}`, label: email },
+  { kind: 'linkedin', href: linkedin, label: 'LinkedIn' },
+  { kind: 'github', href: github, label: 'GitHub' },
+  { kind: 'cv', href: cv, label: cvLabel },
+];
+
+/** As the sign painter writes them; each language has its own capitals. */
+const large = { name: name.toLocaleUpperCase(locale), title: title.toLocaleUpperCase(locale) };
+const sign = record((ctx) => {
+  drawSign(ctx, large.name, large.title);
+});
+const sleeper = record(drawSleeper);
+const leaper = record(drawLeaper);
+/** Which cloud, how wide it is drawn, and which way it leaves (see the stylesheet). */
+const clouds = [
+  { seed: 3, width: 760, at: 'a' },
+  { seed: 8, width: 700, at: 'b' },
+  { seed: 14, width: 620, at: 'c' },
+  { seed: 21, width: 680, at: 'd' },
+  { seed: 5, width: 520, at: 'e' },
+  { seed: 11, width: 560, at: 'f' },
+].map((cloud) => ({
+  ...cloud,
+  drawing: record(
+    (ctx) => {
+      drawCloud(ctx, cloud.width, cloud.seed);
+    },
+    24,
+    0,
+  ),
+}));
+---
+
+<header class="opening" data-opening data-state="sign">
+  <div class="sign" data-sign data-name={large.name} data-title={large.title}>
+    <div class="sway">
+      <h1 class="read">
+        {name}, {title}
+      </h1>
+      <svg
+        class="board"
+        viewBox={`0 0 ${String(signSize.width)} ${String(signSize.height)}`}
+        aria-hidden="true"
+        set:html={sign}
+      />
+      <svg class="cat asleep" viewBox="-40 -56 90 64" aria-hidden="true" set:html={sleeper} />
+      <svg class="cat awake" viewBox="-70 -76 150 90" aria-hidden="true" set:html={leaper} />
+      {labels.map(({ kind, href, label }) => (
+        <a
+          class="tag"
+          data-tag={kind}
+          href={href}
+          aria-label={kind === 'mail' ? label : `${label} (${newTab})`}
+          {...(kind === 'mail' ? {} : { target: '_blank', rel: 'noopener' })}
+        >
+          <svg
+            viewBox={Object.values(tags[kind]).join(' ')}
+            aria-hidden="true"
+            set:html={record((ctx) => {
+              drawTag(ctx, kind);
+            }, 4)}
+          />
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="sky" aria-hidden="true">
+    {clouds.map(({ at, width, drawing }) => (
+      <svg
+        class={`cloud ${at}`}
+        viewBox={`-8 -40 ${String(width + 16)} ${String(width * 0.46 + 50)}`}
+        set:html={drawing}
+      />
+    ))}
+  </div>
+  <canvas data-hands aria-hidden="true"></canvas>
+</header>
+
+<style>
+  .opening {
+    /* Where the sign hangs once it is up: how wide, in vw, at least in px, and where. */
+    --up-size: 19;
+    --up-least: 210;
+    --up-x: 26;
+    --up-y: -8;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+  }
+  .opening[data-state='up'],
+  .opening[data-state='hauling'] {
+    pointer-events: none;
+  }
+  .sign {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(46rem, 88vw);
+    margin-left: calc(min(46rem, 88vw) / -2);
+    margin-top: calc(min(46rem, 88vw) * -0.29);
+    aspect-ratio: 800 / 420;
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  .opening[data-state='up'] .sign {
+    left: calc(var(--up-x) * 1px);
+    top: calc(var(--up-y) * 1px);
+    width: max(var(--up-least) * 1px, var(--up-size) * 1vw);
+    margin: 0;
+    will-change: auto;
+  }
+  .sway {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% -60%;
+    animation: sway 3.4s ease-in-out infinite alternate;
+  }
+  .opening[data-state='up'] .sway {
+    animation-duration: 5.5s;
+  }
+  .board {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .read {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cat {
+    position: absolute;
+    left: 61%;
+    top: 5.5%;
+    width: 13%;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cat.awake {
+    opacity: 0;
+    width: 20%;
+    top: 0;
+  }
+  .opening:not([data-state='sign']) .asleep {
+    opacity: 0;
+  }
+  .opening[data-state='hauling'] .awake {
+    animation: leap 0.75s cubic-bezier(0.3, 0, 0.7, 1) both;
+  }
+  .tag {
+    position: absolute;
+    top: 91%;
+    width: 12.6%;
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: 50% 0;
+    transition: opacity 0.5s 0.2s;
+  }
+  .tag[data-tag='mail'] {
+    left: 16%;
+  }
+  .tag[data-tag='linkedin'] {
+    left: 33%;
+  }
+  .tag[data-tag='github'] {
+    left: 50%;
+  }
+  .tag[data-tag='cv'] {
+    left: 69%;
+    width: 23.5%;
+  }
+  /* They reach out to each other, so that there is always one under the hand. */
+  .tag::before {
+    content: '';
+    position: absolute;
+    inset: -12% -20% -14%;
+  }
+  .tag[data-tag='github']::before {
+    right: -30%;
+  }
+  .tag[data-tag='cv']::before {
+    inset: -8% -6% -10% -15%;
+  }
+  .tag:focus-visible {
+    outline: 3px solid #8c3a1f;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .tag:hover svg {
+    transform: translateY(4%) scale(1.1);
+    filter: saturate(1.9);
+  }
+  @media (pointer: fine) {
+    .tag {
+      cursor:
+        url('/lab/hand-open.svg') 15 4,
+        pointer;
+    }
+    .tag:active {
+      cursor:
+        url('/lab/hand-pressed.svg') 15 4,
+        pointer;
+    }
+  }
+  .tag svg {
+    transform-origin: 50% 0;
+    transition:
+      transform 0.25s,
+      filter 0.25s;
+    display: block;
+    width: 100%;
+    overflow: visible;
+    stroke-linecap: round;
+  }
+  .opening[data-state='up'] .tag {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    animation: sway 2.6s ease-in-out infinite alternate;
+  }
+  .opening[data-state='up'] .tag[data-tag='mail'] {
+    animation-duration: 3.1s;
+  }
+  .opening[data-state='up'] .tag[data-tag='linkedin'] {
+    animation-duration: 3.7s;
+    animation-delay: -1.2s;
+  }
+  .opening[data-state='up'] .tag[data-tag='github'] {
+    animation-duration: 2.8s;
+    animation-delay: -0.7s;
+  }
+  [data-hands] {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(22rem, 60vw);
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Clouds: they fill the page, then drift apart; two of them stay in the sky. */
+  .sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .cloud {
+    position: absolute;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: part 1.25s cubic-bezier(0.5, 0, 0.25, 1) 0.12s both;
+  }
+  .cloud.a {
+    left: -6vw;
+    top: 4vh;
+    width: 62vw;
+    --away: -72vw;
+  }
+  .cloud.b {
+    left: 40vw;
+    top: 0;
+    width: 66vw;
+    --away: 74vw;
+  }
+  .cloud.c {
+    left: 12vw;
+    top: 34vh;
+    width: 58vw;
+    --away: -86vw;
+    animation-duration: 1s;
+  }
+  .cloud.d {
+    left: 38vw;
+    top: 40vh;
+    width: 64vw;
+    --away: 80vw;
+    animation-duration: 1.05s;
+  }
+  .cloud.e {
+    left: -4vw;
+    top: 62vh;
+    width: 52vw;
+    --away: -64vw;
+    animation-duration: 1.35s;
+  }
+  .cloud.f {
+    left: 52vw;
+    top: 66vh;
+    width: 50vw;
+    --away: 62vw;
+    animation-duration: 1.4s;
+  }
+
+  @keyframes part {
+    to {
+      transform: translateX(var(--away));
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-0.9deg);
+    }
+    to {
+      transform: rotate(0.9deg);
+    }
+  }
+  @keyframes leap {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-14deg);
+    }
+    35% {
+      transform: translate(130%, -70%) rotate(-8deg);
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(520%, 330%) rotate(26deg);
+    }
+  }
+  @media (max-width: 800px) {
+    .opening {
+      --up-size: 44;
+      --up-least: 170;
+      --up-x: 14;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud {
+      display: none;
+    }
+    .sway,
+    .opening[data-state='up'] .tag {
+      animation: none;
+    }
+  }
+</style>

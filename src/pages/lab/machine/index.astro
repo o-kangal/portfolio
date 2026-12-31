@@ -1,0 +1,149 @@
+---
+// An experiment on the `design` branch, not a page of the site: one room of the machine.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../../../styles/global.css';
+
+const chapters = [
+  'An idea rolls in. Anyone could read it.',
+  'Click. It is locked on your device, with a key only your passphrase can make.',
+  'The cloud gets a copy. It is no use to the cloud.',
+  'Your key turns, the bell rings, and the idea is yours again.',
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>The machine: AnkyLock's room</title>
+  </head>
+  <body class="lab">
+    <main>
+      <section class="machine" data-machine>
+        <div class="stage">
+          <div class="plate">
+            <p class="number">Room 1</p>
+            <h1>AnkyLock</h1>
+            <p>Notes that only you can read.</p>
+            <ol>
+              {chapters.map((chapter) => (
+                <li data-chapter>{chapter}</li>
+              ))}
+            </ol>
+            <p class="links">
+              <a href="https://ankylock.com">Website</a>
+              <a href="https://github.com/o-kangal/AnkyLock">Source code</a>
+            </p>
+          </div>
+          <canvas
+            data-name="AnkyLock"
+            data-text="My secret idea"
+            role="img"
+            aria-label="A wind-up ankylosaur that is a padlock takes in a marble, locks it, and gives it back when the key turns."
+          ></canvas>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<script>
+  import { startMachine } from '../../../effects/machine/index';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-machine]')) startMachine(root);
+</script>
+
+<style is:global>
+  body.lab {
+    background: #f8f3e7;
+    margin: 0;
+  }
+  body.lab,
+  body.lab main,
+  body.lab .machine,
+  body.lab .stage {
+    max-width: none;
+    inline-size: 100%;
+  }
+  body.lab main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .machine {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    height: 520vh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3.5rem);
+    padding: 0.5rem clamp(1rem, 4vw, 4rem);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .stage canvas {
+    width: min(100%, calc((100svh - 1rem) * 1200 / 980));
+    aspect-ratio: 1200 / 980;
+    justify-self: center;
+    display: block;
+  }
+  .plate h1 {
+    font-size: clamp(2.2rem, 3.6vw, 3.6rem);
+    margin: 0 0 0.4rem;
+  }
+  .plate .number {
+    font-family: var(--font-mono);
+    color: var(--accent-text);
+    margin: 0;
+  }
+  .plate ol {
+    list-style: none;
+    padding: 0;
+    margin: 1.6rem 0;
+    display: grid;
+  }
+  .plate li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.3s,
+      translate 0.3s;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .plate li[aria-current] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .plate .links {
+    display: flex;
+    gap: 1.2rem;
+  }
+  @media (max-width: 800px) {
+    .stage {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      align-content: center;
+      gap: 0.8rem;
+      padding: 0.8rem;
+    }
+    .stage canvas {
+      order: -1;
+      width: 100%;
+    }
+    .plate ol {
+      margin: 0.8rem 0;
+    }
+  }
+</style>

@@ -1,0 +1,152 @@
+---
+// An experiment on the `design` branch, not a page of the site: the style of the big machine.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../../../styles/global.css';
+
+const parts = [
+  { id: 'contact', name: 'Contact', line: 'Every letter gets an answer.', x: 250 },
+  { id: 'skills', name: 'Skills', line: 'What keeps it all running.', x: 682 },
+  { id: 'articles', name: 'Articles', line: 'Fresh from the press.', x: 1132 },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>The machine: a corner</title>
+  </head>
+  <body>
+    <main class="look">
+      <canvas aria-hidden="true"></canvas>
+      <nav aria-label="Parts of the machine">
+        {parts.map((part) => (
+          <button type="button" data-region={part.id} style={`--at: ${String(part.x)}`}>
+            {part.name}
+          </button>
+        ))}
+      </nav>
+      <div data-card>
+        {parts.map((part) => (
+          <div data-about={part.id} hidden>
+            <h1>{part.name}</h1>
+            <p>{part.line}</p>
+          </div>
+        ))}
+        <button type="button">Step back</button>
+      </div>
+    </main>
+  </body>
+</html>
+
+<script>
+  import { startLens } from '../../../effects/machine/lens';
+
+  const root = document.querySelector<HTMLElement>('.look');
+  if (root) startLens(root);
+</script>
+
+<style is:global>
+  body {
+    margin: 0;
+    background: #f6f1e6;
+    overflow: hidden;
+  }
+  main.look {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100svh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .look canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .look nav button {
+    position: absolute;
+    left: calc(var(--x) + var(--at) * var(--k) * 1px);
+    top: calc(var(--y) + 878px * var(--k));
+    translate: -50% -50%;
+    border: 0;
+    padding: 0.35rem 0.8rem;
+    background: #f6f1e6;
+    color: #5f574e;
+    font: 500 0.95rem var(--font-text);
+    transition:
+      opacity 0.4s,
+      color 0.3s;
+  }
+  .look nav button[data-on] {
+    color: #8c3a1f;
+  }
+  .look[data-inside] nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .look [data-card] {
+    position: absolute;
+    right: clamp(1.5rem, 7vw, 8rem);
+    top: 50%;
+    translate: 2rem -50%;
+    width: min(24rem, 34vw);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s,
+      translate 0.45s,
+      visibility 0.45s;
+    background: #f6f1e6;
+    padding: 2rem;
+    box-shadow: 0 0 60px 40px #f6f1e6;
+  }
+  .look[data-arrived] [data-card] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 -50%;
+  }
+  .look [data-card] h1 {
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    margin: 0 0 0.6rem;
+  }
+  .look [data-card] p {
+    font-size: 1.3rem;
+    margin: 0 0 1.6rem;
+  }
+  .look [data-card] button {
+    font: inherit;
+    background: none;
+    border: 1.5px solid #2f2a26;
+    padding: 0.5rem 1rem;
+    border-radius: 2px;
+  }
+  @media (pointer: fine) {
+    .look:not([data-inside]) {
+      cursor: none;
+    }
+    .look:not([data-inside]) nav button {
+      cursor: none;
+    }
+  }
+  @media (max-width: 800px) {
+    .look [data-card] {
+      right: 0;
+      left: 0;
+      top: auto;
+      bottom: 0;
+      width: auto;
+      translate: 0 1rem;
+    }
+    .look[data-arrived] [data-card] {
+      translate: 0 0;
+    }
+  }
+</style>

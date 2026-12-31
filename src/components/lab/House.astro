@@ -1,0 +1,503 @@
+---
+// An experiment on the `design` branch, not a page of the site: the whole machine, in rough.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/shantell-sans/400.css';
+import '@fontsource/shantell-sans/600.css';
+import '@fontsource/shantell-sans/700.css';
+import '../../styles/global.css';
+import { house } from '../../effects/machine/house';
+import { drawBubble, drawPlaque, drawTail } from '../../effects/machine/plaques';
+import { signBox } from '../../effects/machine/signs';
+import { record } from '../../effects/machine/svg';
+import type { Locale } from '../../i18n/locales';
+import { profile } from '../../lib/content';
+import Opening from './Opening.astro';
+import { texts } from './texts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = texts[locale];
+const person = (await profile(locale)).data;
+const cv = '/Onur_Kangal_CV.pdf';
+const order = ['about', 'projects', 'experience', 'articles', 'skills', 'education', 'contact'];
+const parts = order
+  .flatMap((id) => house.parts.filter((part) => part.id === id))
+  .map((part) => {
+    // What the sign says; the button lies exactly on its board.
+    const label = t.parts[part.id]?.[0] ?? '';
+    const name = label.toLocaleUpperCase(locale);
+    const { x, y, w, h } = signBox(part.id, name);
+    return { ...part, label, name, place: `--px: ${x}; --py: ${y}; --pw: ${w}; --ph: ${h}` };
+  });
+
+const bubble = record((ctx) => {
+  drawBubble(ctx, 600, 460);
+}, 8);
+const tail = record((ctx) => {
+  drawTail(ctx, 100, 60);
+}, 5);
+/** A nailed board, as wide as its words. */
+const board = (text: string, seed: number): { w: number; drawing: string; lean: number } => {
+  const w = Math.round(Array.from(text).length * 9.3 + 58);
+  return {
+    w,
+    lean: [-0.8, 0.6, -0.4, 0.9, -0.6][seed % 5] ?? 0,
+    drawing: record((ctx) => {
+      drawPlaque(ctx, 'planks', w, 40, seed);
+    }, 6),
+  };
+};
+const questions = t.talk.map((entry, i) => ({ ...entry, plank: board(entry.question, i + 1) }));
+const back = board(t.back, 8);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{t.title}</title>
+  </head>
+  <body>
+    <Opening
+      locale={locale}
+      name={person.name}
+      title={person.role}
+      cv={cv}
+      cvLabel={t.cvLabel}
+      newTab={t.newTab}
+      email={person.email}
+      github={person.links.github}
+      linkedin={person.links.linkedin}
+    />
+    <main class="visit">
+      <div class="stage" data-stage aria-hidden="true"></div>
+      <nav aria-label={t.nav}>
+        {parts.map(({ id, label, name, place }) => (
+          <button type="button" data-part={id} data-name={name} style={place}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div data-card>
+        {parts.map(({ id, label }) => (
+          <div data-about={id} hidden>
+            <h2>{label}</h2>
+            <p>{t.parts[id]?.[1]}</p>
+          </div>
+        ))}
+        <button type="button" data-back>
+          {t.back}
+        </button>
+      </div>
+      <section class="talk" aria-label={t.office}>
+        <svg
+          class="tail"
+          viewBox="0 0 100 60"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          set:html={tail}
+        />
+        <div class="bubble">
+          <svg
+            viewBox="0 0 600 460"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            set:html={bubble}
+          />
+          <div class="words" aria-live="polite">
+            <p data-answer="">{t.hello}</p>
+            {questions.map(({ id, question, answer }) => (
+              <div data-answer={id} hidden>
+                <h2>{question}</h2>
+                <p>{answer}</p>
+              </div>
+            ))}
+          </div>
+          <div class="questions">
+            {questions.map(({ id, question, plank }) => (
+              <button
+                type="button"
+                class="plank"
+                data-ask={id}
+                aria-pressed="false"
+                style={`--w: ${plank.w}; --lean: ${plank.lean}deg`}
+              >
+                <svg viewBox={`0 0 ${plank.w} 40`} aria-hidden="true" set:html={plank.drawing} />
+                <span>{question}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            class="plank back"
+            data-back
+            style={`--w: ${back.w}; --lean: 1.2deg`}
+          >
+            <svg viewBox={`0 0 ${back.w} 40`} aria-hidden="true" set:html={back.drawing} />
+            <span>{t.back}</span>
+          </button>
+        </div>
+        <a class="lever" data-switch href={cv} download>
+          {t.cvLabel}
+        </a>
+      </section>
+    </main>
+  </body>
+</html>
+
+<script>
+  import { house } from '../../effects/machine/house';
+  import { hangLabels } from '../../effects/machine/labels';
+  import { runOpening } from '../../effects/machine/opening';
+  import { startVisit } from '../../effects/machine/visit';
+
+  const root = document.querySelector<HTMLElement>('.visit');
+  const opening = document.querySelector<HTMLElement>('[data-opening]');
+  if (opening) hangLabels(opening);
+  if (root) {
+    const ready = startVisit(root, house);
+    if (opening) void runOpening(opening, root, ready);
+    else root.dataset['shown'] = '';
+  }
+</script>
+
+<style is:global>
+  body {
+    margin: 0;
+    background: #f6f1e6;
+    overflow: hidden;
+  }
+  main.visit {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100svh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .visit .stage,
+  .visit .stage canvas,
+  .visit .veil {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .visit .stage {
+    overflow: hidden;
+    contain: strict;
+  }
+  /* The house appears from the ground up; its paint comes after it. */
+  .visit:not([data-shown]) .stage,
+  .visit:not([data-shown]) nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .visit[data-shown] .stage {
+    animation: rise 1.3s ease-out both;
+  }
+  .visit[data-shown] nav button {
+    animation: appear 0.6s 1.5s both;
+  }
+  @keyframes rise {
+    from {
+      mask: linear-gradient(to top, #000 40%, transparent 60%) 0 0 / 100% 250%;
+    }
+    to {
+      mask: linear-gradient(to top, #000 40%, transparent 60%) 0 100% / 100% 250%;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .visit .veil {
+    background: #fbf6ea;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* The names are painted on the signs; these lie on top of them, for the mouse, the keyboard and
+     whoever listens to the page. */
+  .visit nav button {
+    position: absolute;
+    left: calc(var(--x) + var(--px) * var(--k) * 1px);
+    top: calc(var(--y) + var(--py) * var(--k) * 1px);
+    width: calc(var(--pw) * var(--k) * 1px);
+    height: calc(var(--ph) * var(--k) * 1px);
+    min-height: 24px;
+    border: 0;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+    color: transparent;
+    font: 500 1rem var(--font-text);
+  }
+  .visit nav button:focus-visible {
+    outline: 3px solid #8c3a1f;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .visit[data-away] nav {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .visit [data-card] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: var(--room-w);
+    height: var(--room-h);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      visibility 0.35s;
+    pointer-events: none;
+  }
+  /* --- The office: he on one side, what he says on the other --- */
+  .talk {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    color: #2f2a26;
+    font-family: 'Shantell Sans', var(--font-text);
+    transition: visibility 0s 0.25s;
+  }
+  .visit[data-talking] .talk {
+    visibility: visible;
+    transition: none;
+  }
+  .talk .bubble {
+    position: absolute;
+    left: calc(100% - var(--talk-w) - 8px);
+    width: var(--talk-w);
+    top: 50%;
+    translate: 0 -50%;
+    box-sizing: border-box;
+    max-height: calc(100% - 1rem);
+    /* Everything in it grows with the page. */
+    font-size: clamp(0.94rem, 0.52rem + 0.6vw, 1.5rem);
+    padding: 2.1em 2.7em 2.2em;
+    isolation: isolate;
+    pointer-events: auto;
+    cursor: default;
+    /* It grows out of his mouth. */
+    transform-origin: -8% 58%;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.2s,
+      scale 0.2s ease-in;
+  }
+  .visit[data-talking] .talk .bubble {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 0.15s 0.05s,
+      scale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.05s;
+  }
+  .talk .bubble > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  .talk .tail {
+    position: absolute;
+    left: var(--mouth-x);
+    /* It ends under the edge of the bubble, which it opens. */
+    width: calc(100% - var(--talk-w) - 8px + var(--talk-w) * 0.045 - var(--mouth-x));
+    top: calc(var(--mouth-y) - 46px);
+    height: 58px;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .visit[data-talking] .talk .tail {
+    opacity: 1;
+    transition: opacity 0.15s 0.28s;
+  }
+  .talk .words {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    font-size: 1.1em;
+    line-height: 1.5;
+  }
+  .talk .words h2 {
+    margin: 0 0 0.3rem;
+    font:
+      700 1.14em / 1.3 'Shantell Sans',
+      var(--font-text);
+    letter-spacing: 0;
+    color: #8c3a1f;
+  }
+  .talk .words p {
+    margin: 0 0 1.2rem;
+    max-width: none;
+  }
+  .talk .words > :not([hidden]) {
+    animation: said 0.3s ease-out;
+  }
+  @keyframes said {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+  .talk .questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.6rem;
+  }
+  .talk .plank {
+    position: relative;
+    flex: none;
+    width: calc(var(--w) * 0.0625em);
+    max-width: 100%;
+    height: 2.5em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font:
+      600 1em / 1 'Shantell Sans',
+      var(--font-text);
+    rotate: var(--lean);
+    transition:
+      transform 0.18s,
+      filter 0.18s;
+  }
+  .talk .plank svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* Nailed to something, so it throws a little shadow. */
+    filter: drop-shadow(1px 2px 0 rgb(60 45 25 / 0.22));
+  }
+  .talk .plank span {
+    position: relative;
+    /* Cut into the wood: light catches the lower edge. */
+    text-shadow: 0 1px 0 rgb(255 250 240 / 0.75);
+  }
+  .talk .plank:hover {
+    transform: translateY(-2px) rotate(-0.8deg);
+    filter: saturate(1.5);
+  }
+  .talk .plank:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  .talk .plank[data-asked]:not([aria-pressed='true']) {
+    filter: grayscale(0.8) brightness(1.08) contrast(0.8);
+  }
+  .talk .plank[data-asked]:not([aria-pressed='true']) span {
+    text-decoration: line-through 2px #8c3a1f;
+  }
+  .talk .plank[aria-pressed='true'] {
+    filter: saturate(1.6);
+  }
+  .talk .back {
+    position: absolute;
+    right: 1.6rem;
+    bottom: -1.5rem;
+  }
+  .talk :focus-visible {
+    outline: 3px solid #8c3a1f;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  /* The switch is drawn on the wall; this lies on top of it. */
+  .talk .lever {
+    position: absolute;
+    left: var(--lever-x);
+    top: var(--lever-y);
+    width: var(--lever-w);
+    height: var(--lever-h);
+    overflow: hidden;
+    color: transparent;
+    pointer-events: auto;
+  }
+  .visit[data-plain] .talk .tail {
+    display: none;
+  }
+  .visit[data-plain] .talk .bubble {
+    left: 50%;
+    translate: -50% -50%;
+    width: min(40rem, 92vw);
+  }
+  .visit[data-plain] .talk .lever {
+    left: 50%;
+    top: auto;
+    bottom: 4%;
+    width: auto;
+    height: auto;
+    translate: -50% 0;
+    color: #8c3a1f;
+    font-weight: 600;
+  }
+  .visit[data-plain][data-inside] .stage {
+    opacity: 0;
+  }
+  .visit[data-arrived] [data-card] {
+    opacity: 1;
+    visibility: visible;
+  }
+  .visit [data-card] h2 {
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    margin: 0 0 0.6rem;
+  }
+  .visit [data-card] p {
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    margin: 0 0 2rem;
+  }
+  .visit [data-card] button {
+    pointer-events: auto;
+    font: inherit;
+    background: none;
+    border: 1.5px solid #2f2a26;
+    padding: 0.5rem 1rem;
+    border-radius: 2px;
+  }
+  @media (pointer: fine) {
+    .visit:not([data-inside], [data-plain]) {
+      cursor: none;
+    }
+    /* The lens is for looking, the hand is for pressing. */
+    .visit[data-hand]:not([data-inside], [data-plain]),
+    .visit .lever,
+    .visit button {
+      cursor:
+        url('/lab/hand-open.svg') 15 4,
+        pointer;
+    }
+    .visit .lever:active,
+    .visit button:active {
+      cursor:
+        url('/lab/hand-pressed.svg') 15 4,
+        pointer;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .talk *,
+    .visit[data-talking] .talk .bubble {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>

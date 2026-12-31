@@ -42,6 +42,14 @@ jobs:
           sed -i 's#^/\*$#/*\n  X-Robots-Tag: noindex#' dist/_headers
           grep -A1 -x '/\*' dist/_headers | grep -q 'X-Robots-Tag: noindex'
 
+      # Whoever opens the bare address wants to see the design. Functions would answer first, so the
+      # two front pages are taken off their list.
+      - name: Open with the design
+        run: |
+          test -f dist/lab/house/index.html && test -f dist/lab/house/tr/index.html
+          printf '%s\n' '/ /lab/house/ 302' '/tr/ /lab/house/tr/ 302' > dist/_redirects
+          jq '.include -= ["/", "/tr/"]' dist/_routes.json > routes.json && mv routes.json dist/_routes.json
+
       - name: Publish
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

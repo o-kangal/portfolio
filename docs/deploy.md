@@ -40,7 +40,7 @@ After every deploy, `scripts/check-live.mjs` checks that each page carries the h
 
 ## Trying a design on test.okangal.com
 
-Big design ideas are tried on the `design` branch: every push to it publishes the branch to https://test.okangal.com (`.github/workflows/preview.yml`) and leaves the live site alone. The address is public but kept out of search engines (`X-Robots-Tag: noindex`), and its visits aren't counted. The checks of CI don't run there; they run on the pull request that brings a design to `main`.
+Big design ideas are tried on the `design` branch: every push to it publishes the branch to https://test.okangal.com (`.github/workflows/preview.yml`) and leaves the live site alone. The address is public but kept out of search engines (`X-Robots-Tag: noindex`), and its visits aren't counted. Its front pages, `/` and `/tr/`, lead to the design at `/lab/house/`; the other pages are those of the site. The checks of CI don't run there; they run on the pull request that brings a design to `main`.
 
 One-time setup, after the first push to `design` has been published:
 

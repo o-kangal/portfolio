@@ -13,6 +13,9 @@ import { startTalk } from './talk';
 import { openStage, type Camera, type Engraved, type Look, type Sheet } from './stage';
 import { drawSign, drawTag, isTag, signSize, tags } from './sign';
 import type { Area, Finished } from './still';
+import crewWorker from './crew.worker.ts?worker&url';
+import { employ } from './hands';
+import stillWorker from './still.worker.ts?worker&url';
 
 /** The finest pen, for the doors. */
 const finest = 0.3;
@@ -61,7 +64,7 @@ export function startVisit(root: HTMLElement, scene: Scene): Promise<void> {
   const whole: Area = { x: 0, y: 0, w: width, h: height };
 
   // --- The still drawing comes from somebody else, who doesn't keep the page waiting ---
-  const artist = new Worker(new URL('./still.worker.ts', import.meta.url), { type: 'module' });
+  const artist = employ(stillWorker);
   let house: { back: Engraved; front: Engraved } | undefined;
   /** The same from afar, as the card itself has drawn it: nothing there ever changes. */
   let afar: { back: Sheet; front: Sheet } | undefined;
@@ -165,7 +168,7 @@ export function startVisit(root: HTMLElement, scene: Scene): Promise<void> {
 
   // --- Looking ---
   /** Everything that moves is worked out elsewhere; the page only shows the latest of it. */
-  const crew = new Worker(new URL('./crew.worker.ts', import.meta.url), { type: 'module' });
+  const crew = employ(crewWorker);
   let life: Drawn | undefined;
   let busy = false;
   let arrived = false;

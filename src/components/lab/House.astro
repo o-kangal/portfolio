@@ -77,7 +77,7 @@ const back = board(t.back, 8);
       <div class="stage" data-stage aria-hidden="true"></div>
       <nav aria-label={t.nav}>
         {parts.map(({ id, label, name, place }) => (
-          <button type="button" data-part={id} data-name={name} style={place}>
+          <button type="button" data-part={id} data-name={name} data-vars={place}>
             {label}
           </button>
         ))}
@@ -124,7 +124,7 @@ const back = board(t.back, 8);
                 class="plank"
                 data-ask={id}
                 aria-pressed="false"
-                style={`--w: ${plank.w}; --lean: ${plank.lean}deg`}
+                data-vars={`--w: ${plank.w}; --lean: ${plank.lean}deg`}
               >
                 <svg viewBox={`0 0 ${plank.w} 40`} aria-hidden="true" set:html={plank.drawing} />
                 <span>{question}</span>
@@ -135,7 +135,7 @@ const back = board(t.back, 8);
             type="button"
             class="plank back"
             data-back
-            style={`--w: ${back.w}; --lean: 1.2deg`}
+            data-vars={`--w: ${back.w}; --lean: 1.2deg`}
           >
             <svg viewBox={`0 0 ${back.w} 40`} aria-hidden="true" set:html={back.drawing} />
             <span>{t.back}</span>
@@ -154,6 +154,13 @@ const back = board(t.back, 8);
   import { hangLabels } from '../../effects/machine/labels';
   import { runOpening } from '../../effects/machine/opening';
   import { startVisit } from '../../effects/machine/visit';
+
+  // Sizes that only the build knows. The security policy allows no style attributes in the page.
+  for (const element of document.querySelectorAll<HTMLElement>('[data-vars]'))
+    for (const pair of element.dataset['vars']?.split('; ') ?? []) {
+      const [name, value] = pair.split(': ');
+      if (name && value) element.style.setProperty(name, value);
+    }
 
   const root = document.querySelector<HTMLElement>('.visit');
   const opening = document.querySelector<HTMLElement>('[data-opening]');

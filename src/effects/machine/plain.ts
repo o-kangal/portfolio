@@ -1,4 +1,6 @@
 // The visit without a graphics card: one still picture whose doors can be entered all the same.
+import { employ } from './hands';
+import plainWorker from './plain.worker.ts?worker&url';
 import type { Wanted } from './plain.worker';
 import type { Part, Scene } from './scene';
 import { startTalk } from './talk';
@@ -55,7 +57,7 @@ export function startPlain(root: HTMLElement, scene: Scene): Promise<void> {
     if (event.key === 'Escape' && root.dataset['inside']) leave();
   });
 
-  const artist = new Worker(new URL('./plain.worker.ts', import.meta.url), { type: 'module' });
+  const artist = employ(plainWorker);
   const draw = (): void => {
     const [w, h] = [root.clientWidth, root.clientHeight];
     const ratio = Math.min(2, window.devicePixelRatio || 1);
